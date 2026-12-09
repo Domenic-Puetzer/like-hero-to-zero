@@ -3,17 +3,13 @@
 <!-- Include the shared page head. -->
 <head th:replace="~{fragments/head :: head('Scientist Dashboard')}"></head>
 <body class="min-h-svh flex flex-col">
-    <!--
-      Include the shared navigation bar.
-    -->
+    <!-- Include the shared navigation bar. -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
     <main class="w-full max-w-7xl mx-auto flex-1 px-12 pt-10 pb-16 animate-enter
                  max-compact:px-8 max-mobile:px-5.5 max-mobile:py-8.75">
 
-        <!--
-          Show success and error messages returned by dashboard actions.
-        -->
+        <!-- Show success and error messages returned by dashboard actions. -->
         <div th:if="${success}"
              class="mb-6 flex items-center gap-2.5 rounded-md border-l-2 border-primary bg-primary/10 py-3 pl-4 pr-2 text-[13px]">
             <i data-lucide="circle-check" class="size-4 shrink-0 text-primary"></i>
@@ -34,9 +30,7 @@
             </button>
         </div>
 
-        <!--
-          Show the signed-in scientist's name and dashboard introduction.
-        -->
+        <!-- Show the signed-in scientist's name and dashboard introduction. -->
         <div class="border-b border-border pb-6.75">
             <h1 class="flex items-center gap-3.5 text-[32px] leading-tight max-mobile:gap-2.5 max-mobile:text-[25px]">
                 <i data-lucide="microscope" stroke-width="1.5" class="size-7 shrink-0 text-primary max-mobile:size-6"></i>
@@ -47,9 +41,7 @@
                 Verwalten Sie Ihre CO₂-Emissionsdaten und tragen Sie zur Klimaforschung bei.
             </p>
 
-            <!--
-              Notify the scientist when edit requests are awaiting review.
-            -->
+            <!-- Notify the scientist when edit requests are awaiting review. -->
             <div th:if="${pendingRequestCount > 0}"
                  class="mt-5 flex items-start gap-3 rounded-md border-l-2 border-registration bg-registration/15 py-3.5 px-4">
                 <i data-lucide="inbox" class="mt-0.5 size-4.5 shrink-0"></i>
@@ -63,9 +55,7 @@
             </div>
         </div>
 
-        <!--
-          Show totals for countries, records, uploads, and the latest year.
-        -->
+        <!-- Show totals for countries, records, uploads, and the latest year. -->
         <div class="grid grid-cols-4 border-b border-border py-6.75 max-mobile:grid-cols-2 max-mobile:gap-y-6">
             <div class="pr-7 max-mobile:pr-4.5">
                 <div class="flex items-center gap-2 text-[12px] text-muted-foreground">
@@ -97,9 +87,7 @@
             </div>
         </div>
 
-        <!--
-          Link to the data upload form and public emissions map.
-        -->
+        <!-- Link to the data upload form and public emissions map. -->
         <div class="mt-7 grid grid-cols-[1.1fr_1fr] gap-6.5 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-3.5">
             <div class="rounded-md border border-foreground bg-foreground p-6 text-ink-text max-mobile:p-5.5">
                 <h2 class="flex items-center gap-2.5 text-[16px]">
@@ -128,9 +116,7 @@
             </div>
         </div>
 
-        <!--
-          List this scientist's uploads and available actions.
-        -->
+        <!-- List this scientist's uploads and available actions. -->
         <div class="mt-9.5">
             <div class="mb-4.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-3">
                 <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
@@ -148,9 +134,7 @@
                 </div>
             </div>
 
-            <!--
-              Filter uploads by country name or year.
-            -->
+            <!-- Filter uploads by country name or year. -->
             <div class="mb-4.25 flex items-center gap-2 max-mobile:flex-wrap">
                 <input type="text" id="searchFilter" placeholder="Land oder Jahr suchen..." aria-label="Uploads durchsuchen"
                        class="h-8.75 w-[225px] rounded-md border border-input bg-background px-3 text-[13px] placeholder:text-muted-foreground outline-none
@@ -171,9 +155,7 @@
                 </button>
             </div>
 
-            <!--
-              Display the scientist's uploaded records with row actions.
-            -->
+            <!-- Display the scientist's uploaded records with row actions. -->
             <div class="overflow-x-auto border-t border-foreground" th:if="${myData != null and not #lists.isEmpty(myData)}">
                 <table id="dataTable"
                        class="w-full border-collapse whitespace-nowrap text-[12px] max-mobile:min-w-[640px]
@@ -228,9 +210,7 @@
                 </table>
             </div>
 
-            <!--
-              Show this prompt when the scientist has no uploaded records.
-            -->
+            <!-- Show this prompt when the scientist has no uploaded records. -->
             <div th:if="${myData == null or #lists.isEmpty(myData)}"
                  class="rounded-md border border-dashed border-input py-12 px-6 text-center">
                 <i data-lucide="chart-column" stroke-width="1.5" class="mx-auto size-8 text-muted-foreground"></i>
@@ -243,9 +223,7 @@
             </div>
         </div>
 
-        <!--
-          List edit requests awaiting this scientist's decision.
-        -->
+        <!-- List edit requests awaiting this scientist's decision. -->
         <div id="pending-requests" class="mt-9.5 scroll-mt-24" th:if="${pendingRequests != null and not #lists.isEmpty(pendingRequests)}">
             <div class="mb-4.5 flex items-center justify-between gap-4">
                 <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
@@ -307,9 +285,7 @@
             </div>
         </div>
 
-        <!--
-          Show requests submitted by this scientist and their status.
-        -->
+        <!-- Show requests submitted by this scientist and their status. -->
         <div class="mt-9.5" th:if="${myEditRequests != null and not #lists.isEmpty(myEditRequests)}">
             <div class="mb-4.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-1">
                 <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
@@ -332,9 +308,7 @@
                             <p class="mt-1 font-mono text-[10px] text-muted-foreground" th:text="${#temporals.format(request.requestedAt, 'dd.MM.yyyy HH:mm')}">Antragszeit</p>
                         </div>
 
-                        <!--
-                          Display the current status of each request.
-                        -->
+                        <!-- Display the current status of each request. -->
                         <th:block th:switch="${request.status}">
                             <span th:case="'PENDING'" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-registration/25 px-2.5 py-0.5 text-[11px] font-medium">
                                 <i data-lucide="clock" class="size-3"></i>Ausstehend
@@ -351,17 +325,13 @@
                         </th:block>
                     </div>
 
-                    <!--
-                      Show the message submitted with the request.
-                    -->
+                    <!-- Show the message submitted with the request. -->
                     <div class="mt-4 rounded-md bg-muted p-3.5">
                         <p class="text-[11px] font-medium text-muted-foreground">Meine Begründung</p>
                         <p class="mt-1 text-[13px] leading-[1.6]" th:text="${request.requestMessage}">Anfrage-Nachricht</p>
                     </div>
 
-                    <!--
-                      Show the proposed values for the requested edit.
-                    -->
+                    <!-- Show the proposed values for the requested edit. -->
                     <div class="mt-3 border-l-2 border-primary pl-3.5">
                         <p class="text-[11px] font-medium text-muted-foreground">Meine vorgeschlagenen Änderungen</p>
                         <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[12px] max-mobile:grid-cols-1">
@@ -372,9 +342,7 @@
                         </dl>
                     </div>
 
-                    <!--
-                      Show the data owner's response when one is available.
-                    -->
+                    <!-- Show the data owner's response when one is available. -->
                     <div th:if="${request.status != T(de.likeherotozero.model.EditRequest$EditRequestStatus).PENDING and request.responseMessage != null and not #strings.isEmpty(request.responseMessage)}">
                         <div th:if="${request.status == T(de.likeherotozero.model.EditRequest$EditRequestStatus).APPROVED}"
                              class="mt-3 rounded-md border-l-2 border-primary bg-primary/10 py-3 px-3.5">
@@ -396,9 +364,7 @@
             </div>
         </div>
 
-        <!--
-          List records from all users, with the most recent years first.
-        -->
+        <!-- List records from all users, with the most recent years first. -->
         <div class="mt-9.5" th:if="${recentData != null and not #lists.isEmpty(recentData)}">
             <div class="mb-4.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-1">
                 <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
@@ -431,9 +397,7 @@
                             <td class="text-right font-mono" th:text="${#numbers.formatDecimal(data.co2EmissionKt, 1, 'POINT', 0, 'COMMA')}"></td>
                             <td class="text-[10px]" th:text="${data.dataSource}"></td>
                             <td>
-                                <!--
-                                  Identify whether each record is a system import or a user upload.
-                                -->
+                                <!-- Identify whether each record is a system import or a user upload. -->
                                 <span th:if="${data.uploadedBy == null or data.uploadedBy == 'DB_IMPORT' or data.uploadedBy == 'SYSTEM'}"
                                       class="inline-flex items-center gap-1 rounded-sm bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
                                     <i data-lucide="bot" class="size-3"></i>System Import
@@ -446,9 +410,7 @@
                             </td>
                             <td class="font-mono text-[10px] text-muted-foreground" th:text="${#temporals.format(data.sourceDate, 'dd.MM.yyyy HH:mm')}"></td>
                             <td class="text-right">
-                                <!--
-                                  Show actions based on record ownership and source.
-                                -->
+                                <!-- Show actions based on record ownership and source. -->
                                 <th:block th:if="${data.uploadedBy != null and data.uploadedBy != 'DB_IMPORT' and data.uploadedBy != 'SYSTEM'}">
 
                                     <!-- Allow the uploader to edit their own record. -->
