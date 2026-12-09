@@ -112,29 +112,8 @@
             </nav>
         </div>
 
-        <!--
-          Marks the current page and toggles the mobile navigation menu.
-        -->
-        <script>
-            (function () {
-                var path = window.location.pathname;
-                document.querySelectorAll("#nav-links a[id^='nav-']").forEach(function (link) {
-                    var href = new URL(link.href).pathname;
-                    var active = link.dataset.navMatch === "exact" ? path === href : path.startsWith(href);
-                    if (active) link.setAttribute("aria-current", "page");
-                });
-
-                var toggle = document.getElementById("nav-toggle");
-                var nav = document.getElementById("nav-links");
-                toggle.addEventListener("click", function () {
-                    var open = nav.toggleAttribute("data-open");
-                    toggle.setAttribute("aria-expanded", open);
-                    toggle.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
-                    toggle.querySelector("[data-menu-icon='open']").classList.toggle("hidden", open);
-                    toggle.querySelector("[data-menu-icon='close']").classList.toggle("hidden", !open);
-                });
-            })();
-        </script>
+        <!-- Load active-link highlighting and mobile menu behavior. -->
+        <script th:src="@{/js/navbar-active.js}"></script>
     </header>
 </body>
 </html>
