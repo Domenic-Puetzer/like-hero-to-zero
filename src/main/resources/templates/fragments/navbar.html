@@ -1,113 +1,140 @@
 <!--
-  Navbar Fragment
-  Provides the main navigation bar for the application, including links to public pages,
-  the scientist dashboard, and authentication controls. Displays user information and
-  adapts navigation options based on authentication and user roles.
+  Renders shared navigation and account controls based on the user's role and sign-in state.
 -->
 
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
     <!--
-      Main Navigation Bar Fragment
-      - Displays logo and application name
-      - Shows navigation links for Home, CO₂ Data, and Dashboard (for scientists)
-      - Adapts content based on authentication status and user roles
-      - Shows user info and logout for authenticated users
-      - Shows login/register for guests
+      Shows role-aware navigation and account actions, with a toggle menu on small screens.
     -->
-    <nav th:fragment="navbar" class="bg-green-600 shadow-lg border-b border-green-500">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex justify-between items-center py-4">
+    <header th:fragment="navbar" class="sticky top-0 z-40 border-b border-ink-line bg-foreground text-ink-text">
+        <div class="mx-auto grid min-h-20 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-8 px-12
+                    max-compact:px-8 max-mobile:min-h-17 max-mobile:gap-3.75 max-mobile:px-5.5">
+
+            <!--
+              Links the application name and logo to the home page.
+            -->
+            <a th:href="@{/}"
+               class="inline-flex w-fit items-center gap-3 font-display text-[20px] font-semibold
+                      max-mobile:gap-2.25 max-mobile:text-[17px]">
+                <i data-lucide="earth" stroke-width="1.5" class="size-6.5 text-primary max-mobile:size-5.75"></i>
+                <span>Like Hero To Zero</span>
+            </a>
+
+            <!--
+              Toggles the navigation menu on small screens.
+            -->
+            <button type="button" id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links"
+                    class="hidden size-9 cursor-pointer items-center justify-center rounded-md text-ink-text transition-colors
+                           hover:bg-white/10 max-mobile:inline-flex">
+                <i data-lucide="menu" data-menu-icon="open" class="size-5"></i>
+                <i data-lucide="x" data-menu-icon="close" class="hidden size-5"></i>
+            </button>
+
+            <nav id="nav-links" aria-label="Hauptnavigation"
+                 class="flex items-center gap-7.5 text-[14px] max-compact:gap-5
+                        max-mobile:hidden max-mobile:data-[open]:col-span-full max-mobile:data-[open]:flex
+                        max-mobile:data-[open]:flex-wrap max-mobile:data-[open]:gap-4.5 max-mobile:data-[open]:pb-5">
+
                 <!--
-                  Logo Section
-                  - Application logo and name
-                  - Links to the home page
+                  Shows public pages and the scientist dashboard when authorized.
+                  The current page is marked with aria-current.
                 -->
-                <a class="text-white text-xl font-bold hover:text-yellow-200 transition-colors flex items-center"
-                    href="/">
-                    <span class="text-2xl mr-2">🌍</span>
-                    Like Hero To Zero
+                <a id="nav-home" th:href="@{/}" data-nav-match="exact"
+                   class="relative inline-flex min-h-20 items-center text-ink-muted transition-colors duration-200 hover:text-ink-text
+                          max-mobile:min-h-9
+                          aria-[current=page]:text-ink-text aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0
+                          aria-[current=page]:after:bottom-5.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary
+                          aria-[current=page]:after:content-[''] max-mobile:aria-[current=page]:after:bottom-0">
+                    Home
                 </a>
 
-                <div class="flex items-center space-x-8">
-                    <!--
-                      Public Navigation Links
-                      - Home: Main landing page
-                      - CO₂ Data: Public emissions data
-                      - Dashboard: Scientist dashboard (visible only to scientists)
-                    -->
-                    <div class="hidden md:flex items-center space-x-6">
-                        <a id="nav-home" class="text-white hover:text-yellow-300 transition-colors px-3 py-2" href="/">
-                            Home
-                        </a>
+                <a id="nav-emissions" th:href="@{/emissions}"
+                   class="relative inline-flex min-h-20 items-center text-ink-muted transition-colors duration-200 hover:text-ink-text
+                          max-mobile:min-h-9
+                          aria-[current=page]:text-ink-text aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0
+                          aria-[current=page]:after:bottom-5.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary
+                          aria-[current=page]:after:content-[''] max-mobile:aria-[current=page]:after:bottom-0">
+                    CO₂ Daten
+                </a>
 
-                        <a id="nav-emissions" class="text-white hover:text-yellow-300 transition-colors px-3 py-2"
-                            href="/emissions">
-                            CO₂ Daten
-                        </a>
+                <!--
+                  Shows the dashboard link to scientists.
+                -->
+                <a id="nav-dashboard" th:href="@{/scientist/dashboard}" sec:authorize="hasRole('SCIENTIST')"
+                   class="relative inline-flex min-h-20 items-center text-ink-muted transition-colors duration-200 hover:text-ink-text
+                          max-mobile:min-h-9
+                          aria-[current=page]:text-ink-text aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0
+                          aria-[current=page]:after:bottom-5.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary
+                          aria-[current=page]:after:content-[''] max-mobile:aria-[current=page]:after:bottom-0">
+                    Dashboard
+                </a>
 
-                        <!--
-                          Scientist Dashboard Link
-                          - Visible only for users with the SCIENTIST role
-                        -->
-                        <a id="nav-dashboard" sec:authorize="hasRole('SCIENTIST')"
-                            class="text-white hover:text-yellow-300 transition-colors px-3 py-2"
-                            href="/scientist/dashboard">
-                            Dashboard
-                        </a>
-                    </div>
+                <!--
+                  Shows the signed-in user's name, role icon, and logout action.
+                -->
+                <th:block sec:authorize="isAuthenticated()">
+                    <span class="flex items-center gap-2.25 border-l border-ink-line pl-6 text-[12px] text-ink-muted max-mobile:pl-3.75">
+                        <i sec:authorize="hasRole('SCIENTIST')" data-lucide="microscope" stroke-width="1.5" class="size-4.25 text-primary"></i>
+                        <i sec:authorize="!hasRole('SCIENTIST')" data-lucide="user-round" stroke-width="1.5" class="size-4.25 text-primary"></i>
+                        <span sec:authentication="name">User</span>
+                    </span>
 
-                    <!--
-                      Authenticated User Section
-                      - Displays user avatar and username
-                      - Provides logout button
-                    -->
-                    <div sec:authorize="isAuthenticated()" class="flex items-center space-x-4">
-                        <!--
-                          User Info
-                          - Shows role-based avatar (scientist or user)
-                          - Displays authenticated username
-                        -->
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center">
-                                <span class="text-green-800 text-sm font-bold"
-                                    sec:authorize="hasRole('SCIENTIST')">🔬</span>
-                                <span class="text-green-800 text-sm font-bold"
-                                    sec:authorize="hasRole('GUEST') and !hasRole('SCIENTIST')">👤</span>
-                            </div>
-                            <span class="text-white text-sm font-medium" sec:authentication="name">User</span>
-                        </div>
+                    <form th:action="@{/logout}" method="post" class="inline">
+                        <button type="submit"
+                                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-ink-line px-3
+                                       text-[13px] font-medium text-destructive transition-colors hover:bg-white/5">
+                            <i data-lucide="log-out" class="size-4"></i>
+                            Logout
+                        </button>
+                    </form>
+                </th:block>
 
-                        <!--
-                          Logout Button
-                          - Submits logout form for authenticated users
-                        -->
-                        <form th:action="@{/logout}" method="post" class="inline">
-                            <button type="submit"
-                                class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition-colors text-sm font-medium">
-                                Logout
-                            </button>
-                        </form>
-                    </div>
-
-                    <!--
-                      Guest User Section
-                      - Shows login and registration links for unauthenticated users
-                    -->
-                    <div sec:authorize="!isAuthenticated()" class="flex items-center space-x-3">
-                        <a class="text-white hover:text-yellow-300 transition-colors px-4 py-2 rounded border border-transparent hover:border-yellow-300"
-                            href="/login">
-                            Login
-                        </a>
-                        <a class="bg-yellow-500 hover:bg-yellow-600 text-green-900 px-4 py-2 rounded transition-colors font-medium"
-                            href="/register">
-                            Registrieren
-                        </a>
-                    </div>
-                </div>
-            </div>
+                <!--
+                  Shows sign-in and registration links to guests.
+                -->
+                <th:block sec:authorize="!isAuthenticated()">
+                    <a id="nav-login" th:href="@{/login}"
+                       class="relative inline-flex min-h-20 items-center text-ink-muted transition-colors duration-200 hover:text-ink-text
+                              max-mobile:min-h-9
+                              aria-[current=page]:text-ink-text aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0
+                              aria-[current=page]:after:bottom-5.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary
+                              aria-[current=page]:after:content-[''] max-mobile:aria-[current=page]:after:bottom-0">
+                        Login
+                    </a>
+                    <a th:href="@{/register}"
+                       class="inline-flex h-8 items-center rounded-md bg-registration px-3 text-[13px] font-medium text-foreground
+                              transition-colors hover:bg-registration/90">
+                        Registrieren
+                    </a>
+                </th:block>
+            </nav>
         </div>
-    </nav>
+
+        <!--
+          Marks the current page and toggles the mobile navigation menu.
+        -->
+        <script>
+            (function () {
+                var path = window.location.pathname;
+                document.querySelectorAll("#nav-links a[id^='nav-']").forEach(function (link) {
+                    var href = new URL(link.href).pathname;
+                    var active = link.dataset.navMatch === "exact" ? path === href : path.startsWith(href);
+                    if (active) link.setAttribute("aria-current", "page");
+                });
+
+                var toggle = document.getElementById("nav-toggle");
+                var nav = document.getElementById("nav-links");
+                toggle.addEventListener("click", function () {
+                    var open = nav.toggleAttribute("data-open");
+                    toggle.setAttribute("aria-expanded", open);
+                    toggle.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
+                    toggle.querySelector("[data-menu-icon='open']").classList.toggle("hidden", open);
+                    toggle.querySelector("[data-menu-icon='close']").classList.toggle("hidden", !open);
+                });
+            })();
+        </script>
+    </header>
 </body>
 </html>
