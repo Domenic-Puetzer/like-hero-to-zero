@@ -1,235 +1,227 @@
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
-    <title>Scientist Dashboard - Like Hero To Zero</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50">
+<!-- Include the shared page head. -->
+<head th:replace="~{fragments/head :: head('Scientist Dashboard')}"></head>
+<body class="min-h-svh flex flex-col">
     <!--
-      Main navigation bar fragment inclusion.
-      Provides consistent navigation across all pages.
+      Include the shared navigation bar.
     -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-    <div class="max-w-7xl mx-auto mt-8 px-4">
+    <main class="w-full max-w-7xl mx-auto flex-1 px-12 pt-10 pb-16 animate-enter
+                 max-compact:px-8 max-mobile:px-5.5 max-mobile:py-8.75">
+
         <!--
-          Success and error message display.
-          Shows feedback to the user after actions such as uploads or edits.
+          Show success and error messages returned by dashboard actions.
         -->
-        <div th:if="${success}" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6 relative">
-            <div class="flex items-center">
-                <span class="mr-2">✅</span>
-                <span th:text="${success}"></span>
-            </div>
-            <button onclick="this.parentElement.style.display='none'" class="absolute top-0 right-0 mt-2 mr-2 text-green-700 hover:text-green-900">
-                ✕
+        <div th:if="${success}"
+             class="mb-6 flex items-center gap-2.5 rounded-md border-l-2 border-primary bg-primary/10 py-3 pl-4 pr-2 text-[13px]">
+            <i data-lucide="circle-check" class="size-4 shrink-0 text-primary"></i>
+            <span class="flex-1" th:text="${success}"></span>
+            <button type="button" onclick="this.parentElement.style.display='none'" aria-label="Meldung schließen"
+                    class="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground">
+                <i data-lucide="x" class="size-3.5"></i>
             </button>
         </div>
-        
-        <div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 relative">
-            <div class="flex items-center">
-                <span class="mr-2">⚠️</span>
-                <span th:text="${error}"></span>
-            </div>
-            <button onclick="this.parentElement.style.display='none'" class="absolute top-0 right-0 mt-2 mr-2 text-red-700 hover:text-red-900">
-                ✕
+
+        <div th:if="${error}"
+             class="mb-6 flex items-center gap-2.5 rounded-md border-l-2 border-destructive bg-destructive/10 py-3 pl-4 pr-2 text-[13px] text-destructive">
+            <i data-lucide="circle-alert" class="size-4 shrink-0"></i>
+            <span class="flex-1" th:text="${error}"></span>
+            <button type="button" onclick="this.parentElement.style.display='none'" aria-label="Meldung schließen"
+                    class="inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-destructive/10">
+                <i data-lucide="x" class="size-3.5"></i>
             </button>
         </div>
 
         <!--
-          Dashboard header section.
-          Welcomes the user and provides a brief description of the dashboard's purpose.
+          Show the signed-in scientist's name and dashboard introduction.
         -->
-        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
-            <h1 class="text-3xl font-bold text-gray-900 mb-4">🔬 Scientist Dashboard</h1>
-            <p class="text-gray-600">
-                Willkommen zurück, <span class="font-semibold text-green-600" sec:authentication="name">Wissenschaftler</span>! 
+        <div class="border-b border-border pb-6.75">
+            <h1 class="flex items-center gap-3.5 text-[32px] leading-tight max-mobile:gap-2.5 max-mobile:text-[25px]">
+                <i data-lucide="microscope" stroke-width="1.5" class="size-7 shrink-0 text-primary max-mobile:size-6"></i>
+                Scientist Dashboard
+            </h1>
+            <p class="mt-3 text-[14px] leading-[1.7] text-muted-foreground">
+                Willkommen zurück, <strong class="font-medium text-foreground" sec:authentication="name">Wissenschaftler</strong>!
                 Verwalten Sie Ihre CO₂-Emissionsdaten und tragen Sie zur Klimaforschung bei.
             </p>
-            
+
             <!--
-              Notification for pending edit requests.
-              Alerts the user if there are any open edit requests for their data.
+              Notify the scientist when edit requests are awaiting review.
             -->
-            <div th:if="${pendingRequestCount > 0}" class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <div class="flex items-center">
-                    <span class="text-2xl mr-3">📬</span>
-                    <div>
-                        <h4 class="font-semibold text-yellow-800">Neue Bearbeitungsanfragen</h4>
-                        <p class="text-yellow-700">
-                            Sie haben <strong th:text="${pendingRequestCount}">0</strong> offene Bearbeitungsanfrage(n) für Ihre Daten.
-                            <a href="#pending-requests" class="underline font-medium">Jetzt ansehen</a>
-                        </p>
-                    </div>
+            <div th:if="${pendingRequestCount > 0}"
+                 class="mt-5 flex items-start gap-3 rounded-md border-l-2 border-registration bg-registration/15 py-3.5 px-4">
+                <i data-lucide="inbox" class="mt-0.5 size-4.5 shrink-0"></i>
+                <div class="text-[13px]">
+                    <h4 class="font-sans text-[13px] font-semibold">Neue Bearbeitungsanfragen</h4>
+                    <p class="mt-1 text-muted-foreground">
+                        Sie haben <strong class="text-foreground" th:text="${pendingRequestCount}">0</strong> offene Bearbeitungsanfrage(n) für Ihre Daten.
+                        <a href="#pending-requests" class="font-medium text-foreground underline underline-offset-4 decoration-primary hover:text-muted-foreground">Jetzt ansehen</a>
+                    </p>
                 </div>
             </div>
         </div>
 
         <!--
-          Statistics overview section.
-          Displays key metrics: total countries, total data points, user uploads, and latest year.
+          Show totals for countries, records, uploads, and the latest year.
         -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <div class="flex items-center">
-                    <div class="bg-blue-100 p-3 rounded-full">
-                        <span class="text-2xl">🌍</span>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="text-lg font-semibold text-gray-900">Länder</h3>
-                        <p class="text-3xl font-bold text-blue-600" th:text="${totalCountries ?: 0}">0</p>
-                    </div>
+        <div class="grid grid-cols-4 border-b border-border py-6.75 max-mobile:grid-cols-2 max-mobile:gap-y-6">
+            <div class="pr-7 max-mobile:pr-4.5">
+                <div class="flex items-center gap-2 text-[12px] text-muted-foreground">
+                    <i data-lucide="earth" stroke-width="1.5" class="size-3.75"></i>Länder
                 </div>
+                <div class="mt-2.5 font-mono text-[37px] font-medium leading-[1.4] max-mobile:text-[30px]"
+                     data-countup th:text="${totalCountries ?: 0}">0</div>
             </div>
-
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <div class="flex items-center">
-                    <div class="bg-green-100 p-3 rounded-full">
-                        <span class="text-2xl">📊</span>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="text-lg font-semibold text-gray-900">Gesamt Daten</h3>
-                        <p class="text-3xl font-bold text-green-600" th:text="${totalDataPoints ?: 0}">0</p>
-                    </div>
+            <div class="border-l border-border px-7 max-mobile:px-4.5">
+                <div class="flex items-center gap-2 text-[12px] text-muted-foreground">
+                    <i data-lucide="chart-column" stroke-width="1.5" class="size-3.75"></i>Gesamt Daten
                 </div>
+                <div class="mt-2.5 font-mono text-[37px] font-medium leading-[1.4] max-mobile:text-[30px]"
+                     data-countup th:text="${totalDataPoints ?: 0}">0</div>
             </div>
-
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <div class="flex items-center">
-                    <div class="bg-yellow-100 p-3 rounded-full">
-                        <span class="text-2xl">🔄</span>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="text-lg font-semibold text-gray-900">Meine Uploads</h3>
-                        <p class="text-3xl font-bold text-yellow-600" th:text="${myDataCount ?: 0}">0</p>
-                    </div>
+            <div class="border-l border-border px-7 max-mobile:border-l-0 max-mobile:pl-0 max-mobile:pr-4.5">
+                <div class="flex items-center gap-2 text-[12px] text-muted-foreground">
+                    <i data-lucide="upload" stroke-width="1.5" class="size-3.75"></i>Meine Uploads
                 </div>
+                <div class="mt-2.5 font-mono text-[37px] font-medium leading-[1.4] max-mobile:text-[30px]"
+                     data-countup th:text="${myDataCount ?: 0}">0</div>
             </div>
-
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <div class="flex items-center">
-                    <div class="bg-purple-100 p-3 rounded-full">
-                        <span class="text-2xl">📅</span>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="text-lg font-semibold text-gray-900">Neueste Jahr</h3>
-                        <p class="text-3xl font-bold text-purple-600" th:text="${latestYear ?: '---'}">---</p>
-                    </div>
+            <div class="border-l border-border px-7 max-mobile:px-4.5">
+                <div class="flex items-center gap-2 text-[12px] text-muted-foreground">
+                    <i data-lucide="calendar-days" stroke-width="1.5" class="size-3.75"></i>Neuestes Jahr
                 </div>
+                <div class="mt-2.5 font-mono text-[37px] font-medium leading-[1.4] max-mobile:text-[30px]"
+                     data-countup th:text="${latestYear ?: '---'}">---</div>
             </div>
         </div>
 
         <!--
-          Quick action cards.
-          Allow users to add new data or view the public map.
+          Link to the data upload form and public emissions map.
         -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div class="bg-blue-50 border border-blue-200 rounded-xl shadow-lg p-6">
-                <h3 class="text-xl font-bold text-blue-900 mb-4">📥 Neue Daten hinzufügen</h3>
-                <p class="text-blue-700 mb-6">Fügen Sie neue CO₂-Emissionsdaten zur Datenbank hinzu und erweitern Sie die Forschungsbasis.</p>
-                <a href="/scientist/upload" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors inline-block">
-                    🚀 Daten uploaden
+        <div class="mt-7 grid grid-cols-[1.1fr_1fr] gap-6.5 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-3.5">
+            <div class="rounded-md border border-foreground bg-foreground p-6 text-ink-text max-mobile:p-5.5">
+                <h2 class="flex items-center gap-2.5 text-[16px]">
+                    <i data-lucide="upload" class="size-4.5 text-primary"></i>Neue Daten hinzufügen
+                </h2>
+                <p class="mt-2.5 mb-4.5 max-w-[430px] text-[13px] leading-[1.7] text-ink-muted">
+                    Fügen Sie neue CO₂-Emissionsdaten zur Datenbank hinzu und erweitern Sie die Forschungsbasis.
+                </p>
+                <a th:href="@{/scientist/upload}"
+                   class="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                    <i data-lucide="rocket" class="size-3.75"></i>Daten uploaden
                 </a>
             </div>
 
-            <div class="bg-green-50 border border-green-200 rounded-xl shadow-lg p-6">
-                <h3 class="text-xl font-bold text-green-900 mb-4">🌍 Öffentliche Karte anzeigen</h3>
-                <p class="text-green-700 mb-6">Betrachten Sie die interaktive Weltkarte mit allen verfügbaren CO₂-Emissionsdaten.</p>
-                <a href="/emissions" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors inline-block">
-                    🗺️ Karte öffnen
+            <div class="rounded-md border border-border p-6 max-mobile:p-5.5">
+                <h2 class="flex items-center gap-2.5 text-[16px]">
+                    <i data-lucide="earth" class="size-4.5 text-primary"></i>Öffentliche Karte anzeigen
+                </h2>
+                <p class="mt-2.5 mb-4.5 max-w-[430px] text-[13px] leading-[1.7] text-muted-foreground">
+                    Betrachten Sie die interaktive Weltkarte mit allen verfügbaren CO₂-Emissionsdaten.
+                </p>
+                <a th:href="@{/emissions}"
+                   class="inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-[13px] font-medium transition-colors hover:bg-muted">
+                    <i data-lucide="chart-column" class="size-3.75"></i>Karte öffnen
                 </a>
             </div>
         </div>
 
         <!--
-          User's uploaded data table.
-          Displays all data uploaded by the current user with options to edit or delete.
+          List this scientist's uploads and available actions.
         -->
-        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-gray-900">📋 Meine hochgeladenen Daten</h3>
-                <div class="flex space-x-3">
-                    <button onclick="refreshData()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors text-sm">
-                        🔄 Aktualisieren
+        <div class="mt-9.5">
+            <div class="mb-4.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-3">
+                <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
+                    <i data-lucide="clipboard-list" class="size-4.5 text-muted-foreground"></i>Meine hochgeladenen Daten
+                </h2>
+                <div class="flex gap-2">
+                    <button type="button" onclick="refreshData()"
+                            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 text-[13px] font-medium transition-colors hover:bg-muted">
+                        <i data-lucide="refresh-cw" class="size-3.75"></i>Aktualisieren
                     </button>
-                    <a href="/scientist/upload" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors text-sm">
-                        ➕ Neu hinzufügen
+                    <a th:href="@{/scientist/upload}"
+                       class="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                        <i data-lucide="plus" class="size-3.75"></i>Neu hinzufügen
                     </a>
                 </div>
             </div>
 
             <!--
-              Filter and search controls for the user's data table.
-              Allows filtering by country name or year.
+              Filter uploads by country name or year.
             -->
-            <div class="mb-6 flex flex-wrap gap-4">
-                <input type="text" id="searchFilter" placeholder="Land oder Jahr suchen..." 
-                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
-                <select id="yearFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+            <div class="mb-4.25 flex items-center gap-2 max-mobile:flex-wrap">
+                <input type="text" id="searchFilter" placeholder="Land oder Jahr suchen..." aria-label="Uploads durchsuchen"
+                       class="h-8.75 w-[225px] rounded-md border border-input bg-background px-3 text-[13px] placeholder:text-muted-foreground outline-none
+                              transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30 max-mobile:w-full">
+                <select id="yearFilter" aria-label="Jahr filtern"
+                        class="h-8.75 w-[110px] cursor-pointer rounded-md border border-input bg-background px-2 text-[13px] outline-none
+                               focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30 max-mobile:flex-1">
                     <option value="">Alle Jahre</option>
                     <option th:each="year : ${availableYears}" th:value="${year}" th:text="${year}"></option>
                 </select>
-                <button onclick="applyFilters()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
-                    🔍 Filtern
+                <button type="button" onclick="applyFilters()"
+                        class="inline-flex h-8.75 cursor-pointer items-center gap-1.5 rounded-md bg-foreground px-3 text-[13px] font-medium text-ink-text transition-colors hover:bg-foreground/85">
+                    <i data-lucide="filter" class="size-3.75"></i>Filtern
                 </button>
-                <button onclick="clearFilters()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors">
-                    ✖️ Filter löschen
+                <button type="button" onclick="clearFilters()"
+                        class="inline-flex h-8.75 cursor-pointer items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                    <i data-lucide="x" class="size-3.75"></i>Filter löschen
                 </button>
             </div>
 
             <!--
-              Data table for user's uploads.
-              Supports sorting and actions for each row.
+              Display the scientist's uploaded records with row actions.
             -->
-            <div class="overflow-x-auto" th:if="${myData != null and not #lists.isEmpty(myData)}">
-                <table class="w-full text-sm" id="dataTable">
-                    <thead class="bg-gray-50">
+            <div class="overflow-x-auto border-t border-foreground" th:if="${myData != null and not #lists.isEmpty(myData)}">
+                <table id="dataTable"
+                       class="w-full border-collapse whitespace-nowrap text-[12px] max-mobile:min-w-[640px]
+                              [&_th]:border-b [&_th]:border-border [&_th]:py-3.5 [&_th]:px-3.25 [&_th]:text-left [&_th]:text-[10px] [&_th]:font-medium [&_th]:text-muted-foreground
+                              [&_td]:border-b [&_td]:border-border [&_td]:py-2.75 [&_td]:px-3.25
+                              [&_th:first-child]:pl-0 [&_td:first-child]:pl-0">
+                    <thead>
                         <tr>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900 cursor-pointer hover:bg-gray-100" onclick="sortTable(0)">
-                                Land 📊
+                            <th class="cursor-pointer select-none hover:text-foreground" onclick="sortTable(0)">
+                                <span class="inline-flex items-center gap-1">Land <i data-lucide="arrow-up-down" class="size-3"></i></span>
                             </th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900 cursor-pointer hover:bg-gray-100" onclick="sortTable(1)">
-                                Jahr 📅
+                            <th class="cursor-pointer select-none hover:text-foreground" onclick="sortTable(1)">
+                                <span class="inline-flex items-center gap-1">Jahr <i data-lucide="arrow-up-down" class="size-3"></i></span>
                             </th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900 cursor-pointer hover:bg-gray-100" onclick="sortTable(2)">
-                                CO₂ (kt) 🏭
+                            <th class="cursor-pointer select-none !text-right hover:text-foreground" onclick="sortTable(2)">
+                                <span class="inline-flex items-center gap-1">CO₂ (kt) <i data-lucide="arrow-up-down" class="size-3"></i></span>
                             </th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900">Hinzugefügt 🕒</th>
-                            <th class="px-4 py-3 text-center font-semibold text-gray-900">Aktionen ⚙️</th>
+                            <th>Hinzugefügt</th>
+                            <th class="!text-right">Aktionen</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        <tr th:each="data : ${myData}" class="hover:bg-gray-50 transition-colors data-row">
-                            <td class="px-4 py-3 font-medium text-gray-900" th:text="${data.countryName}"></td>
-                            <td class="px-4 py-3" th:text="${data.year}"></td>
-                            <td class="px-4 py-3 font-mono" th:text="${#numbers.formatDecimal(data.co2EmissionKt, 1, 'POINT', 0, 'COMMA')}"></td>
-                            <td class="px-4 py-3 text-gray-600" th:text="${#temporals.format(data.sourceDate, 'dd.MM.yyyy')}"></td>
-                            <td class="px-4 py-3 text-center">
-                                <div class="flex justify-center space-x-2">
-                                    <button type="button"
-                                            th:data-id="${data.id}"
-                                            th:data-country="${data.countryName}"
-                                            th:data-year="${data.year}"
-                                            th:data-co2="${data.co2EmissionKt}"
-                                            th:data-source="${data.dataSource}"
-                                            onclick="showDirectEditModal(this)"
-                                            class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs transition-colors"
-                                            title="Bearbeiten">
-                                        ✏️ Edit
-                                    </button>
-                                <button type="button" 
+                    <tbody>
+                        <tr th:each="data : ${myData}" class="data-row transition-colors hover:bg-muted/60">
+                            <td class="font-medium" th:text="${data.countryName}"></td>
+                            <td class="font-mono" th:text="${data.year}"></td>
+                            <td class="text-right font-mono" th:text="${#numbers.formatDecimal(data.co2EmissionKt, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="font-mono text-[10px] text-muted-foreground" th:text="${#temporals.format(data.sourceDate, 'dd.MM.yyyy')}"></td>
+                            <td class="text-right">
+                                <button type="button"
+                                        th:data-id="${data.id}"
+                                        th:data-country="${data.countryName}"
+                                        th:data-year="${data.year}"
+                                        th:data-co2="${data.co2EmissionKt}"
+                                        th:data-source="${data.dataSource}"
+                                        onclick="showDirectEditModal(this)"
+                                        title="Bearbeiten"
+                                        class="ml-1.25 inline-flex h-6.25 cursor-pointer items-center gap-1 rounded-md border border-input bg-background px-2 text-[10px] font-medium transition-colors hover:bg-muted">
+                                    <i data-lucide="pencil" class="size-2.75"></i>Edit
+                                </button>
+                                <button type="button"
                                         th:data-id="${data.id}"
                                         th:data-country="${data.countryName}"
                                         th:data-year="${data.year}"
                                         onclick="showDeleteModal(this)"
-                                        class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition-colors"
-                                        title="Löschen">
-                                    🗑️ Löschen
+                                        title="Löschen"
+                                        class="ml-1.25 inline-flex h-6.25 cursor-pointer items-center gap-1 rounded-md border border-input bg-background px-2 text-[10px] font-medium text-destructive transition-colors hover:bg-destructive/10">
+                                    <i data-lucide="trash-2" class="size-2.75"></i>Löschen
                                 </button>
-                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -237,183 +229,166 @@
             </div>
 
             <!--
-              Message shown when the user has not uploaded any data yet.
+              Show this prompt when the scientist has no uploaded records.
             -->
-            <div th:if="${myData == null or #lists.isEmpty(myData)}" class="text-center py-12">
-                <div class="bg-gray-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span class="text-4xl">📊</span>
-                </div>
-                <h4 class="text-xl font-semibold text-gray-900 mb-2">Noch keine Daten hochgeladen</h4>
-                <p class="text-gray-600 mb-6">Sie haben noch keine CO₂-Emissionsdaten hinzugefügt. Starten Sie jetzt!</p>
-                <a href="/scientist/upload" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
-                    🚀 Erste Daten hinzufügen
+            <div th:if="${myData == null or #lists.isEmpty(myData)}"
+                 class="rounded-md border border-dashed border-input py-12 px-6 text-center">
+                <i data-lucide="chart-column" stroke-width="1.5" class="mx-auto size-8 text-muted-foreground"></i>
+                <h4 class="mt-4 text-[17px]">Noch keine Daten hochgeladen</h4>
+                <p class="mt-2 mb-5 text-[13px] text-muted-foreground">Sie haben noch keine CO₂-Emissionsdaten hinzugefügt. Starten Sie jetzt!</p>
+                <a th:href="@{/scientist/upload}"
+                   class="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                    <i data-lucide="rocket" class="size-3.75"></i>Erste Daten hinzufügen
                 </a>
             </div>
         </div>
 
         <!--
-          Pending edit requests section.
-          Lists all open edit requests for the user's data.
+          List edit requests awaiting this scientist's decision.
         -->
-        <div id="pending-requests" class="bg-white rounded-xl shadow-lg p-6 mb-8" th:if="${pendingRequests != null and not #lists.isEmpty(pendingRequests)}">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-gray-900">📬 Offene Bearbeitungsanfragen</h3>
-                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
+        <div id="pending-requests" class="mt-9.5 scroll-mt-24" th:if="${pendingRequests != null and not #lists.isEmpty(pendingRequests)}">
+            <div class="mb-4.5 flex items-center justify-between gap-4">
+                <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
+                    <i data-lucide="inbox" class="size-4.5 text-muted-foreground"></i>Offene Bearbeitungsanfragen
+                </h2>
+                <span class="rounded-full bg-registration/25 px-2.5 py-0.5 text-[11px] font-medium">
                     <span th:text="${pendingRequestCount}">0</span> offen
                 </span>
             </div>
-            
-            <div class="space-y-4">
-                <div th:each="request : ${pendingRequests}" class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                    <div class="flex justify-between items-start mb-3">
+
+            <div class="grid gap-3.5">
+                <div th:each="request : ${pendingRequests}" class="rounded-md border border-border p-5 max-mobile:p-4">
+                    <div class="flex items-start justify-between gap-4 max-mobile:flex-col">
                         <div>
-                            <h4 class="font-semibold text-gray-900">
+                            <h4 class="font-sans text-[14px] font-semibold">
                                 <span th:text="${request.requester.firstName + ' ' + request.requester.lastName}">Antragsteller</span>
                                 möchte Daten bearbeiten
                             </h4>
-                            <p class="text-sm text-gray-600">
-                                Datensatz: <strong th:text="${request.emissionData.countryName + ' (' + request.emissionData.year + ')'}">Land (Jahr)</strong>
+                            <p class="mt-1 text-[13px] text-muted-foreground">
+                                Datensatz: <strong class="font-medium text-foreground" th:text="${request.emissionData.countryName + ' (' + request.emissionData.year + ')'}">Land (Jahr)</strong>
                             </p>
-                            <p class="text-xs text-gray-500" th:text="${#temporals.format(request.requestedAt, 'dd.MM.yyyy HH:mm')}">Datum</p>
+                            <p class="mt-1 font-mono text-[10px] text-muted-foreground" th:text="${#temporals.format(request.requestedAt, 'dd.MM.yyyy HH:mm')}">Datum</p>
                         </div>
-                        <div class="flex space-x-2">
-                            <button onclick="showApproveModal(this)" 
+                        <div class="flex shrink-0 gap-2">
+                            <button type="button" onclick="showApproveModal(this)"
                                     th:data-request-id="${request.id}"
                                     th:data-requester="${request.requester.firstName + ' ' + request.requester.lastName}"
                                     th:data-country="${request.emissionData.countryName}"
                                     th:data-year="${request.emissionData.year}"
-                                    class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-xs transition-colors">
-                                ✅ Genehmigen
+                                    class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                                <i data-lucide="check" class="size-3.5"></i>Genehmigen
                             </button>
-                            <button onclick="showRejectModal(this)"
+                            <button type="button" onclick="showRejectModal(this)"
                                     th:data-request-id="${request.id}"
                                     th:data-requester="${request.requester.firstName + ' ' + request.requester.lastName}"
                                     th:data-country="${request.emissionData.countryName}"
                                     th:data-year="${request.emissionData.year}"
-                                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition-colors">
-                                ❌ Ablehnen
+                                    class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 text-[12px] font-medium text-destructive transition-colors hover:bg-destructive/10">
+                                <i data-lucide="x" class="size-3.5"></i>Ablehnen
                             </button>
                         </div>
                     </div>
-                    
-                    <div class="bg-gray-50 rounded p-3 mb-3">
-                        <p class="text-sm text-gray-700"><strong>Nachricht:</strong></p>
-                        <p class="text-sm text-gray-600" th:text="${request.requestMessage}">Anfrage-Nachricht</p>
+
+                    <div class="mt-4 rounded-md bg-muted p-3.5">
+                        <p class="text-[11px] font-medium text-muted-foreground">Nachricht</p>
+                        <p class="mt-1 text-[13px] leading-[1.6]" th:text="${request.requestMessage}">Anfrage-Nachricht</p>
                     </div>
-                    
-                    <div class="bg-blue-50 rounded p-3">
-                        <p class="text-sm text-blue-800"><strong>Vorgeschlagene Änderungen:</strong></p>
-                        <div class="grid grid-cols-2 gap-4 text-xs mt-2">
-                            <div>
-                                <span class="font-medium">Land:</span> 
-                                <span th:text="${request.proposedCountryName}">Neues Land</span>
-                            </div>
-                            <div>
-                                <span class="font-medium">Jahr:</span> 
-                                <span th:text="${request.proposedYear}">Neues Jahr</span>
-                            </div>
-                            <div>
-                                <span class="font-medium">CO₂ (kt):</span> 
-                                <span th:text="${#numbers.formatDecimal(request.proposedCo2EmissionKt, 1, 'POINT', 0, 'COMMA')}">Neuer Wert</span>
-                            </div>
-                            <div>
-                                <span class="font-medium">Quelle:</span> 
-                                <span th:text="${request.proposedDataSource}">Neue Quelle</span>
-                            </div>
-                        </div>
+
+                    <div class="mt-3 border-l-2 border-primary pl-3.5">
+                        <p class="text-[11px] font-medium text-muted-foreground">Vorgeschlagene Änderungen</p>
+                        <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[12px] max-mobile:grid-cols-1">
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">Land:</dt><dd th:text="${request.proposedCountryName}">Neues Land</dd></div>
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">Jahr:</dt><dd class="font-mono" th:text="${request.proposedYear}">Neues Jahr</dd></div>
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">CO₂ (kt):</dt><dd class="font-mono" th:text="${#numbers.formatDecimal(request.proposedCo2EmissionKt, 1, 'POINT', 0, 'COMMA')}">Neuer Wert</dd></div>
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">Quelle:</dt><dd th:text="${request.proposedDataSource}">Neue Quelle</dd></div>
+                        </dl>
                     </div>
                 </div>
             </div>
         </div>
 
         <!--
-          User's own edit requests section.
-          Shows the status and details of edit requests submitted by the user.
+          Show requests submitted by this scientist and their status.
         -->
-        <div class="bg-white rounded-xl shadow-lg p-6 mb-8" th:if="${myEditRequests != null and not #lists.isEmpty(myEditRequests)}">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-gray-900">📝 Meine Bearbeitungsanfragen</h3>
-                <span class="text-sm text-gray-500">Status Ihrer gestellten Anfragen - <span th:text="${#lists.size(myEditRequests)}">0</span> Einträge</span>
+        <div class="mt-9.5" th:if="${myEditRequests != null and not #lists.isEmpty(myEditRequests)}">
+            <div class="mb-4.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-1">
+                <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
+                    <i data-lucide="file-pen-line" class="size-4.5 text-muted-foreground"></i>Meine Bearbeitungsanfragen
+                </h2>
+                <small class="text-[11px] text-muted-foreground">Status Ihrer gestellten Anfragen · <span th:text="${#lists.size(myEditRequests)}">0</span> Einträge</small>
             </div>
-            
-            <div id="myRequestsContainer" class="space-y-4">
-                <div th:each="request : ${myEditRequests}" class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow request-card" style="display: none;">
-                    <div class="flex justify-between items-start mb-3">
+
+            <div id="myRequestsContainer" class="grid gap-3.5">
+                <div th:each="request : ${myEditRequests}" class="request-card rounded-md border border-border p-5 max-mobile:p-4" style="display: none;">
+                    <div class="flex items-start justify-between gap-4 max-mobile:flex-col">
                         <div>
-                            <h4 class="font-semibold text-gray-900">
-                                Bearbeitungsanfrage für 
+                            <h4 class="font-sans text-[14px] font-semibold">
+                                Bearbeitungsanfrage für
                                 <span th:text="${request.emissionData.countryName + ' (' + request.emissionData.year + ')'}">Land (Jahr)</span>
                             </h4>
-                            <p class="text-sm text-gray-600">
-                                Dateninhaber: <strong th:text="${request.dataOwner.firstName + ' ' + request.dataOwner.lastName}">Besitzer</strong>
+                            <p class="mt-1 text-[13px] text-muted-foreground">
+                                Dateninhaber: <strong class="font-medium text-foreground" th:text="${request.dataOwner.firstName + ' ' + request.dataOwner.lastName}">Besitzer</strong>
                             </p>
-                            <p class="text-xs text-gray-500" th:text="${#temporals.format(request.requestedAt, 'dd.MM.yyyy HH:mm')}">Antragszeit</p>
+                            <p class="mt-1 font-mono text-[10px] text-muted-foreground" th:text="${#temporals.format(request.requestedAt, 'dd.MM.yyyy HH:mm')}">Antragszeit</p>
                         </div>
-                        <div class="flex items-center">
-                            <!--
-                              Status badge for each edit request.
-                              Indicates whether the request is pending, approved, rejected, or expired.
-                            -->
-                            <span th:switch="${request.status}" class="px-3 py-1 rounded-full text-sm font-medium">
-                                <span th:case="'PENDING'" class="bg-yellow-100 text-yellow-800">🟡 Ausstehend</span>
-                                <span th:case="'APPROVED'" class="bg-green-100 text-green-800">✅ Genehmigt</span>
-                                <span th:case="'REJECTED'" class="bg-red-100 text-red-800">❌ Abgelehnt</span>
-                                <span th:case="'EXPIRED'" class="bg-gray-100 text-gray-800">⏰ Verfallen</span>
+
+                        <!--
+                          Display the current status of each request.
+                        -->
+                        <th:block th:switch="${request.status}">
+                            <span th:case="'PENDING'" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-registration/25 px-2.5 py-0.5 text-[11px] font-medium">
+                                <i data-lucide="clock" class="size-3"></i>Ausstehend
                             </span>
-                        </div>
+                            <span th:case="'APPROVED'" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-medium">
+                                <i data-lucide="check" class="size-3"></i>Genehmigt
+                            </span>
+                            <span th:case="'REJECTED'" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-destructive/15 px-2.5 py-0.5 text-[11px] font-medium text-destructive">
+                                <i data-lucide="x" class="size-3"></i>Abgelehnt
+                            </span>
+                            <span th:case="'EXPIRED'" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                <i data-lucide="timer-off" class="size-3"></i>Verfallen
+                            </span>
+                        </th:block>
                     </div>
-                    
+
                     <!--
-                      User's justification for the edit request.
+                      Show the message submitted with the request.
                     -->
-                    <div class="bg-gray-50 rounded p-3 mb-3">
-                        <p class="text-sm text-gray-700"><strong>Meine Begründung:</strong></p>
-                        <p class="text-sm text-gray-600" th:text="${request.requestMessage}">Anfrage-Nachricht</p>
+                    <div class="mt-4 rounded-md bg-muted p-3.5">
+                        <p class="text-[11px] font-medium text-muted-foreground">Meine Begründung</p>
+                        <p class="mt-1 text-[13px] leading-[1.6]" th:text="${request.requestMessage}">Anfrage-Nachricht</p>
                     </div>
-                    
+
                     <!--
-                      User's proposed changes for the edit request.
+                      Show the proposed values for the requested edit.
                     -->
-                    <div class="bg-blue-50 rounded p-3 mb-3">
-                        <p class="text-sm text-blue-800"><strong>Meine vorgeschlagenen Änderungen:</strong></p>
-                        <div class="grid grid-cols-2 gap-4 text-xs mt-2">
-                            <div>
-                                <span class="font-medium">Land:</span> 
-                                <span th:text="${request.proposedCountryName}">Neues Land</span>
-                            </div>
-                            <div>
-                                <span class="font-medium">Jahr:</span> 
-                                <span th:text="${request.proposedYear}">Neues Jahr</span>
-                            </div>
-                            <div>
-                                <span class="font-medium">CO₂ (kt):</span> 
-                                <span th:text="${#numbers.formatDecimal(request.proposedCo2EmissionKt, 1, 'POINT', 0, 'COMMA')}">Neuer Wert</span>
-                            </div>
-                            <div>
-                                <span class="font-medium">Quelle:</span> 
-                                <span th:text="${request.proposedDataSource}">Neue Quelle</span>
-                            </div>
-                        </div>
+                    <div class="mt-3 border-l-2 border-primary pl-3.5">
+                        <p class="text-[11px] font-medium text-muted-foreground">Meine vorgeschlagenen Änderungen</p>
+                        <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[12px] max-mobile:grid-cols-1">
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">Land:</dt><dd th:text="${request.proposedCountryName}">Neues Land</dd></div>
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">Jahr:</dt><dd class="font-mono" th:text="${request.proposedYear}">Neues Jahr</dd></div>
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">CO₂ (kt):</dt><dd class="font-mono" th:text="${#numbers.formatDecimal(request.proposedCo2EmissionKt, 1, 'POINT', 0, 'COMMA')}">Neuer Wert</dd></div>
+                            <div class="flex gap-1.5"><dt class="text-muted-foreground">Quelle:</dt><dd th:text="${request.proposedDataSource}">Neue Quelle</dd></div>
+                        </dl>
                     </div>
-                    
+
                     <!--
-                      Feedback from the data owner, if available.
-                      Shows the response and response time for approved or rejected requests.
+                      Show the data owner's response when one is available.
                     -->
                     <div th:if="${request.status != T(de.likeherotozero.model.EditRequest$EditRequestStatus).PENDING and request.responseMessage != null and not #strings.isEmpty(request.responseMessage)}">
-                        <div th:if="${request.status == T(de.likeherotozero.model.EditRequest$EditRequestStatus).APPROVED}" 
-                             class="bg-green-50 border border-green-200 rounded p-3">
-                            <p class="text-sm text-green-800"><strong>✅ Antwort vom Dateninhaber:</strong></p>
-                            <p class="text-sm text-green-700" th:text="${request.responseMessage}">Positive Antwort</p>
-                            <p class="text-xs text-green-600 mt-1" th:if="${request.respondedAt != null}" 
+                        <div th:if="${request.status == T(de.likeherotozero.model.EditRequest$EditRequestStatus).APPROVED}"
+                             class="mt-3 rounded-md border-l-2 border-primary bg-primary/10 py-3 px-3.5">
+                            <p class="flex items-center gap-1.5 text-[11px] font-medium"><i data-lucide="message-square" class="size-3.25"></i>Antwort vom Dateninhaber</p>
+                            <p class="mt-1 text-[13px] leading-[1.6]" th:text="${request.responseMessage}">Positive Antwort</p>
+                            <p class="mt-1.5 font-mono text-[10px] text-muted-foreground" th:if="${request.respondedAt != null}"
                                th:text="${'Beantwortet am ' + #temporals.format(request.respondedAt, 'dd.MM.yyyy HH:mm')}">Antwortzeit</p>
                         </div>
-                        
-                        <div th:if="${request.status == T(de.likeherotozero.model.EditRequest$EditRequestStatus).REJECTED}" 
-                             class="bg-red-50 border border-red-200 rounded p-3">
-                            <p class="text-sm text-red-800"><strong>❌ Ablehnungsgrund:</strong></p>
-                            <p class="text-sm text-red-700" th:text="${request.responseMessage}">Ablehnungsgrund</p>
-                            <p class="text-xs text-red-600 mt-1" th:if="${request.respondedAt != null}" 
+
+                        <div th:if="${request.status == T(de.likeherotozero.model.EditRequest$EditRequestStatus).REJECTED}"
+                             class="mt-3 rounded-md border-l-2 border-destructive bg-destructive/10 py-3 px-3.5">
+                            <p class="flex items-center gap-1.5 text-[11px] font-medium text-destructive"><i data-lucide="message-square" class="size-3.25"></i>Ablehnungsgrund</p>
+                            <p class="mt-1 text-[13px] leading-[1.6]" th:text="${request.responseMessage}">Ablehnungsgrund</p>
+                            <p class="mt-1.5 font-mono text-[10px] text-muted-foreground" th:if="${request.respondedAt != null}"
                                th:text="${'Abgelehnt am ' + #temporals.format(request.respondedAt, 'dd.MM.yyyy HH:mm')}">Ablehnungszeit</p>
                         </div>
                     </div>
@@ -422,326 +397,306 @@
         </div>
 
         <!--
-          Latest system data table.
-          Shows all emission data entries from all users, sorted by the most recent year.
+          List records from all users, with the most recent years first.
         -->
-        <div class="bg-white rounded-xl shadow-lg p-6" th:if="${recentData != null and not #lists.isEmpty(recentData)}">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-gray-900">🌍 Systemdaten (Alle Nutzer)</h3>
-                <span class="text-sm text-gray-500">Sortiert nach neuestem Jahr - <span th:text="${#lists.size(recentData)}">0</span> Einträge</span>
+        <div class="mt-9.5" th:if="${recentData != null and not #lists.isEmpty(recentData)}">
+            <div class="mb-4.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-1">
+                <h2 class="flex items-center gap-2.5 text-[17px] max-mobile:text-[16px]">
+                    <i data-lucide="earth" class="size-4.5 text-muted-foreground"></i>Systemdaten (Alle Nutzer)
+                </h2>
+                <small class="text-[11px] text-muted-foreground">Sortiert nach neuestem Jahr · <span th:text="${#lists.size(recentData)}">0</span> Einträge</small>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm" id="systemDataTable">
-                    <thead class="bg-gray-50">
+
+            <div class="overflow-x-auto border-t border-foreground">
+                <table id="systemDataTable"
+                       class="w-full border-collapse whitespace-nowrap text-[12px] max-mobile:min-w-[850px]
+                              [&_th]:border-b [&_th]:border-border [&_th]:py-3.5 [&_th]:px-3.25 [&_th]:text-left [&_th]:text-[10px] [&_th]:font-medium [&_th]:text-muted-foreground
+                              [&_td]:border-b [&_td]:border-border [&_td]:py-2.75 [&_td]:px-3.25
+                              [&_th:first-child]:pl-0 [&_td:first-child]:pl-0">
+                    <thead>
                         <tr>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900">Land 🌍</th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900">Jahr 📅</th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900">CO₂ (kt) 🏭</th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900">Quelle 📊</th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900">Hochgeladen von 👤</th>
-                            <th class="px-4 py-3 text-left font-semibold text-gray-900">Datum 🕒</th>
-                            <th class="px-4 py-3 text-center font-semibold text-gray-900">Aktionen ⚙️</th>
+                            <th>Land</th>
+                            <th>Jahr</th>
+                            <th class="!text-right">CO₂ (kt)</th>
+                            <th>Quelle</th>
+                            <th>Hochgeladen von</th>
+                            <th>Datum</th>
+                            <th class="!text-right">Aktionen</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        <tr th:each="data : ${recentData}" class="hover:bg-gray-50 transition-colors pagination-row hidden [&.pagination-visible]:table-row">
-                            <td class="px-4 py-3 font-medium text-gray-900" th:text="${data.countryName}"></td>
-                            <td class="px-4 py-3" th:text="${data.year}"></td>
-                            <td class="px-4 py-3 font-mono" th:text="${#numbers.formatDecimal(data.co2EmissionKt, 1, 'POINT', 0, 'COMMA')}"></td>
-                            <td class="px-4 py-3 text-xs" th:text="${data.dataSource}"></td>
-                            <td class="px-4 py-3">
+                    <tbody>
+                        <tr th:each="data : ${recentData}" class="pagination-row hidden transition-colors hover:bg-muted/60 [&.pagination-visible]:table-row">
+                            <td class="font-medium" th:text="${data.countryName}"></td>
+                            <td class="font-mono" th:text="${data.year}"></td>
+                            <td class="text-right font-mono" th:text="${#numbers.formatDecimal(data.co2EmissionKt, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-[10px]" th:text="${data.dataSource}"></td>
+                            <td>
                                 <!--
-                                  Checks if the entry is a system import or user upload.
-                                  Displays appropriate label for each case.
+                                  Identify whether each record is a system import or a user upload.
                                 -->
-                                <span th:if="${data.uploadedBy == null or data.uploadedBy == 'DB_IMPORT' or data.uploadedBy == 'SYSTEM'}" 
-                                      class="text-blue-600 font-medium text-xs bg-blue-50 px-2 py-1 rounded">
-                                    🤖 System Import
+                                <span th:if="${data.uploadedBy == null or data.uploadedBy == 'DB_IMPORT' or data.uploadedBy == 'SYSTEM'}"
+                                      class="inline-flex items-center gap-1 rounded-sm bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                                    <i data-lucide="bot" class="size-3"></i>System Import
                                 </span>
-                                <span th:if="${data.uploadedBy != null and data.uploadedBy != 'DB_IMPORT' and data.uploadedBy != 'SYSTEM'}" 
-                                      class="text-green-600 font-medium text-xs bg-green-50 px-2 py-1 rounded"
+                                <span th:if="${data.uploadedBy != null and data.uploadedBy != 'DB_IMPORT' and data.uploadedBy != 'SYSTEM'}"
+                                      class="inline-flex items-center rounded-sm bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium"
                                       th:text="${data.uploadedBy}">
                                     Benutzer
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-gray-600 text-xs" th:text="${#temporals.format(data.sourceDate, 'dd.MM.yyyy HH:mm')}"></td>
-                            <td class="px-4 py-3 text-center">
+                            <td class="font-mono text-[10px] text-muted-foreground" th:text="${#temporals.format(data.sourceDate, 'dd.MM.yyyy HH:mm')}"></td>
+                            <td class="text-right">
                                 <!--
-                                  Edit button logic for system data.
-                                  Allows direct edit for own uploads, edit request for others, and disables for system imports.
+                                  Show actions based on record ownership and source.
                                 -->
-                                <div th:if="${data.uploadedBy != null and data.uploadedBy != 'DB_IMPORT' and data.uploadedBy != 'SYSTEM'}" 
-                                     class="flex justify-center space-x-2">
-                                     
-                                    <!-- Direct edit for own data -->
-                                    <div th:if="${data.uploadedBy == #authentication.name}">
-                                        <button type="button" 
-                                                th:data-id="${data.id}"
-                                                th:data-country="${data.countryName}"
-                                                th:data-year="${data.year}"
-                                                th:data-co2="${data.co2EmissionKt}"
-                                                th:data-source="${data.dataSource}"
-                                                th:data-uploader="${data.uploadedBy}"
-                                                onclick="showDirectEditModal(this)"
-                                                class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-xs transition-colors"
-                                                title="Bearbeiten">
-                                            ✏️ Bearbeiten
-                                        </button>
-                                    </div>
-                                    
-                                    <!-- Edit request for data uploaded by others -->
-                                    <div th:if="${data.uploadedBy != #authentication.name}">
-                                        <button type="button" 
-                                                th:data-id="${data.id}"
-                                                th:data-country="${data.countryName}"
-                                                th:data-year="${data.year}"
-                                                th:data-co2="${data.co2EmissionKt}"
-                                                th:data-source="${data.dataSource}"
-                                                th:data-uploader="${data.uploadedBy}"
-                                                onclick="showEditRequestModal(this)"
-                                                class="bg-orange-500 hover:bg-orange-600 text-white px-3 py-1 rounded text-xs transition-colors"
-                                                title="Bearbeitung anfragen">
-                                            📝 Anfrage
-                                        </button>
-                                    </div>
-                                </div>
-                                
-                                <!-- No edit button for API/system imports -->
-                                <div th:if="${data.uploadedBy == null or data.uploadedBy == 'DB_IMPORT' or data.uploadedBy == 'SYSTEM'}" 
-                                     class="text-center">
-                                    <span class="text-gray-400 text-xs">API Import</span>
-                                </div>
+                                <th:block th:if="${data.uploadedBy != null and data.uploadedBy != 'DB_IMPORT' and data.uploadedBy != 'SYSTEM'}">
+
+                                    <!-- Allow the uploader to edit their own record. -->
+                                    <button type="button" th:if="${data.uploadedBy == #authentication.name}"
+                                            th:data-id="${data.id}"
+                                            th:data-country="${data.countryName}"
+                                            th:data-year="${data.year}"
+                                            th:data-co2="${data.co2EmissionKt}"
+                                            th:data-source="${data.dataSource}"
+                                            th:data-uploader="${data.uploadedBy}"
+                                            onclick="showDirectEditModal(this)"
+                                            title="Bearbeiten"
+                                            class="inline-flex h-6.25 cursor-pointer items-center gap-1 rounded-md border border-input bg-background px-2 text-[10px] font-medium transition-colors hover:bg-muted">
+                                        <i data-lucide="pencil" class="size-2.75"></i>Bearbeiten
+                                    </button>
+
+                                    <!-- Let users request changes to another scientist's record. -->
+                                    <button type="button" th:if="${data.uploadedBy != #authentication.name}"
+                                            th:data-id="${data.id}"
+                                            th:data-country="${data.countryName}"
+                                            th:data-year="${data.year}"
+                                            th:data-co2="${data.co2EmissionKt}"
+                                            th:data-source="${data.dataSource}"
+                                            th:data-uploader="${data.uploadedBy}"
+                                            onclick="showEditRequestModal(this)"
+                                            title="Bearbeitung anfragen"
+                                            class="inline-flex h-6.25 cursor-pointer items-center gap-1 rounded-md border border-input bg-background px-2 text-[10px] font-medium transition-colors hover:bg-muted">
+                                        <i data-lucide="file-pen-line" class="size-2.75"></i>Anfrage
+                                    </button>
+                                </th:block>
+
+                                <!-- Disable editing for API and system imports. -->
+                                <span th:if="${data.uploadedBy == null or data.uploadedBy == 'DB_IMPORT' or data.uploadedBy == 'SYSTEM'}"
+                                      class="text-[10px] text-muted-foreground">API Import</span>
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
+    </main>
 
-    <!-- Edit Request Modal -->
-    <div id="editRequestModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-xl shadow-xl p-6 max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-            <div class="text-center mb-6">
-                <div class="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span class="text-3xl">📝</span>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Bearbeitungsanfrage stellen</h3>
-                <p class="text-gray-600" id="editRequestMessage"></p>
-            </div>
-            
-            <form id="editRequestForm">
+    <!--
+      Modal visibility is controlled by toggling the "hidden" and "flex" classes.
+    -->
+
+    <!-- Collect proposed changes to another scientist's record. -->
+    <div id="editRequestModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-foreground/50 p-4 backdrop-blur-[2px]">
+        <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-border bg-background p-7 shadow-xl max-mobile:p-5.5">
+            <i data-lucide="file-pen-line" stroke-width="1.5" class="size-7 text-primary"></i>
+            <h3 class="mt-4 text-[22px]">Bearbeitungsanfrage stellen</h3>
+            <p class="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground" id="editRequestMessage"></p>
+
+            <form id="editRequestForm" class="mt-6">
                 <input type="hidden" id="editRequestDataId" name="dataId">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                
-                <div class="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Land</label>
-                        <input type="text" id="editRequestCountry" name="proposedCountryName" 
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+
+                <div class="grid grid-cols-2 gap-4 max-mobile:grid-cols-1">
+                    <div class="grid gap-2">
+                        <label for="editRequestCountry" class="text-[13px] font-medium">Land</label>
+                        <input type="text" id="editRequestCountry" name="proposedCountryName"
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Jahr</label>
-                        <input type="number" id="editRequestYear" name="proposedYear" 
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    <div class="grid gap-2">
+                        <label for="editRequestYear" class="text-[13px] font-medium">Jahr</label>
+                        <input type="number" id="editRequestYear" name="proposedYear"
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 font-mono text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">CO₂ Emissionen (kt)</label>
-                        <input type="number" step="0.01" id="editRequestCo2" name="proposedCo2EmissionKt" 
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    <div class="grid gap-2">
+                        <label for="editRequestCo2" class="text-[13px] font-medium">CO₂ Emissionen (kt)</label>
+                        <input type="number" step="0.01" id="editRequestCo2" name="proposedCo2EmissionKt"
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 font-mono text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Datenquelle</label>
-                        <input type="text" id="editRequestSource" name="proposedDataSource" 
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    <div class="grid gap-2">
+                        <label for="editRequestSource" class="text-[13px] font-medium">Datenquelle</label>
+                        <input type="text" id="editRequestSource" name="proposedDataSource"
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
                 </div>
-                
-                <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Begründung für die Änderung</label>
-                    <textarea id="editRequestReason" name="requestMessage" rows="4" 
-                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
-                              placeholder="Bitte erklären Sie, warum diese Änderung notwendig ist..."></textarea>
+
+                <div class="mt-4 grid gap-2">
+                    <label for="editRequestReason" class="text-[13px] font-medium">Begründung für die Änderung</label>
+                    <textarea id="editRequestReason" name="requestMessage" rows="4"
+                              placeholder="Bitte erklären Sie, warum diese Änderung notwendig ist..."
+                              class="w-full rounded-md border border-input bg-background py-2.5 px-3 text-[14px] placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30"></textarea>
                 </div>
-                
-                <div class="flex space-x-4">
-                    <button type="button" onclick="closeEditRequestModal()" 
-                            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+
+                <div class="mt-6 flex justify-end gap-2.5 max-mobile:flex-col-reverse">
+                    <button type="button" onclick="closeEditRequestModal()"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-[14px] font-medium transition-colors hover:bg-muted">
                         Abbrechen
                     </button>
-                    <button type="button" onclick="submitEditRequest()" 
-                            class="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
-                        Anfrage senden
+                    <button type="button" onclick="submitEditRequest()"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                        <i data-lucide="send" class="size-4"></i>Anfrage senden
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Direct Edit Modal -->
-    <div id="directEditModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-xl shadow-xl p-6 max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-            <div class="text-center mb-6">
-                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span class="text-3xl">✏️</span>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Datensatz bearbeiten</h3>
-                <p class="text-gray-600" id="directEditMessage"></p>
-            </div>
-            
-            <form id="directEditForm">
+    <!-- Edit the current scientist's own record. -->
+    <div id="directEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-foreground/50 p-4 backdrop-blur-[2px]">
+        <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-border bg-background p-7 shadow-xl max-mobile:p-5.5">
+            <i data-lucide="pencil" stroke-width="1.5" class="size-7 text-primary"></i>
+            <h3 class="mt-4 text-[22px]">Datensatz bearbeiten</h3>
+            <p class="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground" id="directEditMessage"></p>
+
+            <form id="directEditForm" class="mt-6">
                 <input type="hidden" id="directEditDataId" name="id">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                
-                <div class="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Land</label>
+
+                <div class="grid grid-cols-2 gap-4 max-mobile:grid-cols-1">
+                    <div class="grid gap-2">
+                        <label for="directEditCountry" class="text-[13px] font-medium">Land</label>
                         <input type="text" id="directEditCountry" name="countryName" required
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Jahr</label>
+                    <div class="grid gap-2">
+                        <label for="directEditYear" class="text-[13px] font-medium">Jahr</label>
                         <input type="number" id="directEditYear" name="year" required
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 font-mono text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">CO₂ Emissionen (kt)</label>
+                    <div class="grid gap-2">
+                        <label for="directEditCo2" class="text-[13px] font-medium">CO₂ Emissionen (kt)</label>
                         <input type="number" step="0.01" id="directEditCo2" name="co2EmissionKt" required
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 font-mono text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Datenquelle</label>
+                    <div class="grid gap-2">
+                        <label for="directEditSource" class="text-[13px] font-medium">Datenquelle</label>
                         <input type="text" id="directEditSource" name="dataSource" required
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                               class="h-10 w-full rounded-md border border-input bg-background px-3 text-[14px] outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
                 </div>
-                
-                <div class="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <p class="text-yellow-800 text-sm">
-                        <strong>⚠️ Wichtiger Hinweis:</strong><br>
-                        Diese Änderung wird sofort in der öffentlichen Datenbank gespeichert und ist für alle Nutzer sichtbar.
-                    </p>
+
+                <div class="mt-5 flex items-start gap-2.5 rounded-md border-l-2 border-registration bg-registration/15 py-3 px-4 text-[13px]">
+                    <i data-lucide="triangle-alert" class="mt-0.5 size-4 shrink-0"></i>
+                    <p><strong class="font-medium">Wichtiger Hinweis:</strong>
+                        Diese Änderung wird sofort in der öffentlichen Datenbank gespeichert und ist für alle Nutzer sichtbar.</p>
                 </div>
-                
-                <div class="flex space-x-4">
-                    <button type="button" onclick="closeDirectEditModal()" 
-                            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+
+                <div class="mt-6 flex justify-end gap-2.5 max-mobile:flex-col-reverse">
+                    <button type="button" onclick="closeDirectEditModal()"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-[14px] font-medium transition-colors hover:bg-muted">
                         Abbrechen
                     </button>
-                    <button type="button" onclick="submitDirectEdit()" 
-                            class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
-                        Speichern
+                    <button type="button" onclick="submitDirectEdit()"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                        <i data-lucide="save" class="size-4"></i>Speichern
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Approve Request Modal -->
-    <div id="approveModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-xl shadow-xl p-6 max-w-md mx-4">
-            <div class="text-center mb-6">
-                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span class="text-3xl">✅</span>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Anfrage genehmigen?</h3>
-                <p class="text-gray-600" id="approveMessage"></p>
-            </div>
-            
-            <form id="approveForm" method="post">
+    <!-- Confirm approval of a pending edit request. -->
+    <div id="approveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-foreground/50 p-4 backdrop-blur-[2px]">
+        <div class="w-full max-w-md rounded-md border border-border bg-background p-7 shadow-xl max-mobile:p-5.5">
+            <i data-lucide="circle-check" stroke-width="1.5" class="size-7 text-primary"></i>
+            <h3 class="mt-4 text-[22px]">Anfrage genehmigen?</h3>
+            <p class="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground" id="approveMessage"></p>
+
+            <form id="approveForm" method="post" class="mt-5">
                 <input type="hidden" id="approveRequestId" name="requestId">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Antwort (optional)</label>
-                    <textarea name="responseMessage" rows="3" 
-                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-                              placeholder="Optionale Nachricht an den Antragsteller..."></textarea>
+                <div class="grid gap-2">
+                    <label for="approveResponse" class="text-[13px] font-medium">Antwort (optional)</label>
+                    <textarea id="approveResponse" name="responseMessage" rows="3"
+                              placeholder="Optionale Nachricht an den Antragsteller..."
+                              class="w-full rounded-md border border-input bg-background py-2.5 px-3 text-[14px] placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30"></textarea>
                 </div>
-                
-                <div class="flex space-x-4">
-                    <button type="button" onclick="closeApproveModal()" 
-                            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+
+                <div class="mt-6 flex justify-end gap-2.5 max-mobile:flex-col-reverse">
+                    <button type="button" onclick="closeApproveModal()"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-[14px] font-medium transition-colors hover:bg-muted">
                         Abbrechen
                     </button>
-                    <button type="submit" 
-                            class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
-                        Genehmigen
+                    <button type="submit"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                        <i data-lucide="check" class="size-4"></i>Genehmigen
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Reject Request Modal -->
-    <div id="rejectModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-xl shadow-xl p-6 max-w-md mx-4">
-            <div class="text-center mb-6">
-                <div class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span class="text-3xl">❌</span>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Anfrage ablehnen?</h3>
-                <p class="text-gray-600" id="rejectMessage"></p>
-            </div>
-            
-            <form id="rejectForm" method="post">
+    <!-- Collect a reason for rejecting an edit request. -->
+    <div id="rejectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-foreground/50 p-4 backdrop-blur-[2px]">
+        <div class="w-full max-w-md rounded-md border border-border bg-background p-7 shadow-xl max-mobile:p-5.5">
+            <i data-lucide="circle-x" stroke-width="1.5" class="size-7 text-destructive"></i>
+            <h3 class="mt-4 text-[22px]">Anfrage ablehnen?</h3>
+            <p class="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground" id="rejectMessage"></p>
+
+            <form id="rejectForm" method="post" class="mt-5">
                 <input type="hidden" id="rejectRequestId" name="requestId">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Begründung</label>
-                    <textarea name="responseMessage" rows="3" required
-                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
-                              placeholder="Bitte begründen Sie die Ablehnung..."></textarea>
+                <div class="grid gap-2">
+                    <label for="rejectResponse" class="text-[13px] font-medium">Begründung</label>
+                    <textarea id="rejectResponse" name="responseMessage" rows="3" required
+                              placeholder="Bitte begründen Sie die Ablehnung..."
+                              class="w-full rounded-md border border-input bg-background py-2.5 px-3 text-[14px] placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30"></textarea>
                 </div>
-                
-                <div class="flex space-x-4">
-                    <button type="button" onclick="closeRejectModal()" 
-                            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+
+                <div class="mt-6 flex justify-end gap-2.5 max-mobile:flex-col-reverse">
+                    <button type="button" onclick="closeRejectModal()"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-[14px] font-medium transition-colors hover:bg-muted">
                         Abbrechen
                     </button>
-                    <button type="submit" 
-                            class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
-                        Ablehnen
+                    <button type="submit"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-destructive px-4 text-[14px] font-medium text-white transition-colors hover:bg-destructive/90">
+                        <i data-lucide="x" class="size-4"></i>Ablehnen
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Delete Confirmation Modal -->
-    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-xl shadow-xl p-6 max-w-md mx-4">
-            <div class="text-center mb-6">
-                <div class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span class="text-3xl">🗑️</span>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Datensatz löschen?</h3>
-                <p class="text-gray-600" id="deleteMessage"></p>
-            </div>
-            <div class="flex space-x-4">
-                <button onclick="closeDeleteModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+    <!-- Confirm deletion of an uploaded record. -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-foreground/50 p-4 backdrop-blur-[2px]">
+        <div class="w-full max-w-md rounded-md border border-border bg-background p-7 shadow-xl max-mobile:p-5.5">
+            <i data-lucide="trash-2" stroke-width="1.5" class="size-7 text-destructive"></i>
+            <h3 class="mt-4 text-[22px]">Datensatz löschen?</h3>
+            <p class="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground" id="deleteMessage"></p>
+
+            <div class="mt-6 flex justify-end gap-2.5 max-mobile:flex-col-reverse">
+                <button type="button" onclick="closeDeleteModal()"
+                        class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-[14px] font-medium transition-colors hover:bg-muted">
                     Abbrechen
                 </button>
-                <button onclick="executeDelete()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
-                    Löschen
+                <button type="button" onclick="executeDelete()"
+                        class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-destructive px-4 text-[14px] font-medium text-white transition-colors hover:bg-destructive/90">
+                    <i data-lucide="trash-2" class="size-4"></i>Löschen
                 </button>
             </div>
         </div>
     </div>
 
     <!--
-      Footer section.
-      Displays copyright.
+      Include the shared footer.
     -->
-    <footer class="bg-gray-800 text-white mt-20 py-8">
-        <div class="max-w-6xl mx-auto px-4 text-center">
-            <p class="text-gray-400">© 2026 Like Hero To Zero - Für eine nachhaltigere Zukunft</p>
-        </div>
-    </footer>
+    <div th:replace="~{fragments/footer :: footer}"></div>
 
     <!--
-      JavaScript module imports for dashboard functionality and navbar highlighting.
+      Load dashboard interactions and initialize Lucide icons.
     -->
-    <script type="module" src="/js/scientist-dashboard.js"></script>
-    <script src="/js/navbar-active.js"></script>
+    <script type="module" th:src="@{/js/scientist-dashboard.js}"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>
