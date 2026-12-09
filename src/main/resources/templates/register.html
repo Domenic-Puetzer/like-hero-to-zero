@@ -1,219 +1,163 @@
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
-    <title>Registrierung - Like Hero To Zero</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50">
-    <!--
-      Main navigation bar fragment inclusion.
-      Provides consistent navigation across all pages.
-    -->
+<!-- Include the shared page head. -->
+<head th:replace="~{fragments/head :: head('Registrierung')}"></head>
+<body class="min-h-svh flex flex-col">
+    <!-- Include the shared navigation bar. -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
-    
-    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-md w-full space-y-8">
-            <!--
-              Header section.
-              Introduces the registration form and platform.
-            -->
-            <div class="text-center">
-                <div class="mx-auto h-12 w-12 bg-green-600 rounded-full flex items-center justify-center">
-                    <svg class="h-7 w-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="#ffffff">
-                        <path d="M535.3 70.7C541.7 64.6 551 62.4 559.6 65.2C569.4 68.5 576 77.7 576 88L576 274.9C576 406.1 467.9 512 337.2 512C260.2 512 193.8 462.5 169.7 393.3C134.3 424.1 112 469.4 112 520C112 533.3 101.3 544 88 544C74.7 544 64 533.3 64 520C64 445.1 102.2 379.1 160.1 340.3C195.4 316.7 237.5 304 280 304L360 304C373.3 304 384 293.3 384 280C384 266.7 373.3 256 360 256L280 256C240.3 256 202.7 264.8 169 280.5C192.3 210.5 258.2 160 336 160C402.4 160 451.8 137.9 484.7 116C503.9 103.2 520.2 87.9 535.4 70.7z"/>
-                    </svg>
-                </div>
-                <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
-                    Neues Konto erstellen
-                </h2>
-                <p class="mt-2 text-sm text-gray-600">
-                    Registrieren Sie sich für Like Hero To Zero
-                </p>
+
+    <main class="w-full max-w-7xl mx-auto flex-1 px-12 pt-14.5 pb-15 animate-enter
+                 max-compact:px-8 max-mobile:px-5.5 max-mobile:py-8.75">
+        <div class="max-w-[460px] mx-auto">
+
+            <!-- Introduce the account registration form. -->
+            <i data-lucide="leaf" stroke-width="1.5" class="size-8.75 text-primary mb-6 max-mobile:mb-5"></i>
+            <h1 class="text-[32px] max-mobile:text-[28px]">Neues Konto erstellen</h1>
+            <p class="text-[14px] text-muted-foreground mt-3 leading-[1.7]">Registrieren Sie sich für Like Hero To Zero</p>
+
+            <!-- Show feedback after a registration attempt. -->
+            <div th:if="${success}" role="alert"
+                 class="mt-6 flex items-center gap-2.5 rounded-md border-l-2 border-primary bg-primary/10 py-3 px-4 text-[13px] text-foreground">
+                <i data-lucide="circle-check" class="size-4 shrink-0 text-primary"></i>
+                <span th:text="${success}"></span>
             </div>
 
-            <!--
-              Success and error message display.
-              Shows feedback to the user after registration attempts.
-            -->
-            <div th:if="${success}" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline" th:text="${success}"></span>
-            </div>
-            
-            <div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline" th:text="${error}"></span>
+            <div th:if="${error}" role="alert"
+                 class="mt-6 flex items-center gap-2.5 rounded-md border-l-2 border-destructive bg-destructive/10 py-3 px-4 text-[13px] text-destructive">
+                <i data-lucide="circle-alert" class="size-4 shrink-0"></i>
+                <span th:text="${error}"></span>
             </div>
 
-            <!--
-              Registration form.
-              Collects user information for account creation.
-            -->
-            <form class="mt-8 space-y-6" th:action="@{/register}" method="POST">
-                <div class="rounded-md shadow-sm space-y-4">
-                    <!--
-                      Username input field.
-                    -->
-                    <div>
-                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">
-                            Benutzername *
-                        </label>
-                        <div class="relative">
-                            <div class="z-20 absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                👤
-                            </div>
-                            <input id="username" name="username" type="text" required
-                                   class="appearance-none relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                                   placeholder="Ihr Benutzername">
-                        </div>
-                    </div>
+            <!-- Collect the details required to create an account. -->
+            <form th:action="@{/register}" method="POST" class="grid gap-4.25 mt-7">
 
-                    <!--
-                      Email input field.
-                    -->
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
-                            E-Mail-Adresse *
-                        </label>
-                        <div class="relative">
-                            <div class="z-20 absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                ✉️
-                            </div>
-                            <input id="email" name="email" type="email" required
-                                   class="appearance-none relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                                   placeholder="ihre.email@beispiel.de">
-                        </div>
-                    </div>
-
-                    <!--
-                      First name input field.
-                    -->
-                    <div>
-                        <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">
-                            Vorname *
-                        </label>
-                        <div class="relative">
-                            <div class="z-20 absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                🪪
-                            </div>
-                            <input id="firstName" name="firstName" type="text" required
-                                   class="appearance-none relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                                   placeholder="Ihr Vorname">
-                        </div>
-                    </div>
-
-                    <!--
-                      Last name input field.
-                    -->
-                    <div>
-                        <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">
-                            Nachname *
-                        </label>
-                        <div class="relative">
-                            <div class="z-20 absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                🪪
-                            </div>
-                            <input id="lastName" name="lastName" type="text" required
-                                   class="appearance-none relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                                   placeholder="Ihr Nachname">
-                        </div>
-                    </div>
-
-                    <!--
-                      Role selection dropdown.
-                      Allows the user to select their role (except admin).
-                    -->
-                    <div>
-                        <label for="role" class="block text-sm font-medium text-gray-700 mb-1">
-                            Rolle *
-                        </label>
-                        <div class="relative group">
-                            <div class="z-20 absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                🏷️
-                            </div>
-                            <select id="role" name="role" required
-                                    class="appearance-none relative block w-full pl-10 pr-10 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm">
-                                <option value="">Rolle auswählen</option>
-                                <option th:each="role : ${roles}" 
-                                        th:value="${role}" 
-                                        th:text="${role.displayName}"
-                                        th:if="${role.name() != 'ADMIN'}">Role</option>
-                            </select>
-                            <div class="z-20 absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                                <svg class="w-4 h-4 text-gray-400 transform ease-in-out duration-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!--
-                      Password input field.
-                    -->
-                    <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
-                            Passwort *
-                        </label>
-                        <div class="relative">
-                            <div class="z-20 absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                🔒
-                            </div>
-                            <input id="password" name="password" type="password" required
-                                   class="appearance-none relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                                   placeholder="Mindestens 6 Zeichen"
-                                   minlength="6">
-                        </div>
-                    </div>
-
-                    <!--
-                      Confirm password input field.
-                    -->
-                    <div>
-                        <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">
-                            Passwort bestätigen *
-                        </label>
-                        <div class="relative">
-                            <div class="z-20 absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                🔒
-                            </div>
-                            <input id="confirmPassword" name="confirmPassword" type="password" required
-                                   class="appearance-none relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                                   placeholder="Passwort wiederholen"
-                                   minlength="6">
-                        </div>
+                <!-- Collect the account username. -->
+                <div class="grid gap-2.25">
+                    <label for="username" class="text-[13px] font-medium">Benutzername *</label>
+                    <div class="relative">
+                        <i data-lucide="user-round" class="absolute left-3.25 top-3.25 size-4.25 text-muted-foreground pointer-events-none"></i>
+                        <input id="username" name="username" type="text" required
+                               autocomplete="username"
+                               placeholder="Ihr Benutzername"
+                               class="h-11 w-full rounded-md border border-input bg-background pl-9.75 pr-3 text-[14px] text-foreground
+                                      placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow]
+                                      focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
                     </div>
                 </div>
 
-                <!--
-                  Submit button for registration.
-                -->
-                <div>
-                    <button type="submit"
-                            class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out">
-                        Konto erstellen
-                    </button>
+                <!-- Collect the account email address. -->
+                <div class="grid gap-2.25">
+                    <label for="email" class="text-[13px] font-medium">E-Mail-Adresse *</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="absolute left-3.25 top-3.25 size-4.25 text-muted-foreground pointer-events-none"></i>
+                        <input id="email" name="email" type="email" required
+                               autocomplete="email"
+                               placeholder="ihre.email@beispiel.de"
+                               class="h-11 w-full rounded-md border border-input bg-background pl-9.75 pr-3 text-[14px] text-foreground
+                                      placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow]
+                                      focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
+                    </div>
                 </div>
 
-                <!--
-                  Login link for already registered users.
-                -->
-                <div class="text-center">
-                    <p class="mt-2 text-sm text-gray-600">
-                        Bereits registriert?
-                        <a th:href="@{/login}" class="font-medium text-green-600 hover:text-green-500 transition duration-150 ease-in-out">
-                            Hier anmelden
-                        </a>
-                    </p>
+                <!-- Collect the user's first name. -->
+                <div class="grid gap-2.25">
+                    <label for="firstName" class="text-[13px] font-medium">Vorname *</label>
+                    <div class="relative">
+                        <i data-lucide="contact-round" class="absolute left-3.25 top-3.25 size-4.25 text-muted-foreground pointer-events-none"></i>
+                        <input id="firstName" name="firstName" type="text" required
+                               autocomplete="given-name"
+                               placeholder="Ihr Vorname"
+                               class="h-11 w-full rounded-md border border-input bg-background pl-9.75 pr-3 text-[14px] text-foreground
+                                      placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow]
+                                      focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
+                    </div>
                 </div>
+
+                <!-- Collect the user's last name. -->
+                <div class="grid gap-2.25">
+                    <label for="lastName" class="text-[13px] font-medium">Nachname *</label>
+                    <div class="relative">
+                        <i data-lucide="contact-round" class="absolute left-3.25 top-3.25 size-4.25 text-muted-foreground pointer-events-none"></i>
+                        <input id="lastName" name="lastName" type="text" required
+                               autocomplete="family-name"
+                               placeholder="Ihr Nachname"
+                               class="h-11 w-full rounded-md border border-input bg-background pl-9.75 pr-3 text-[14px] text-foreground
+                                      placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow]
+                                      focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
+                    </div>
+                </div>
+
+                <!-- Let users select a supported account role. -->
+                <div class="grid gap-2.25">
+                    <label for="role" class="text-[13px] font-medium">Rolle *</label>
+                    <div class="relative">
+                        <i data-lucide="badge" class="absolute left-3.25 top-3.25 size-4.25 text-muted-foreground pointer-events-none"></i>
+                        <select id="role" name="role" required
+                                class="h-11 w-full appearance-none rounded-md border border-input bg-background pl-9.75 pr-9 text-[13px] text-foreground
+                                       outline-none transition-[border-color,box-shadow] cursor-pointer
+                                       invalid:text-muted-foreground
+                                       focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
+                            <option value="" disabled selected>Rolle auswählen</option>
+                            <option th:each="role : ${roles}"
+                                    th:value="${role}"
+                                    th:text="${role.displayName}"
+                                    th:if="${role.name() != 'ADMIN'}"
+                                    class="text-foreground">Role</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="absolute right-3.25 top-3.5 size-4 text-muted-foreground pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Collect the account password. -->
+                <div class="grid gap-2.25">
+                    <label for="password" class="text-[13px] font-medium">Passwort *</label>
+                    <div class="relative">
+                        <i data-lucide="lock-keyhole" class="absolute left-3.25 top-3.25 size-4.25 text-muted-foreground pointer-events-none"></i>
+                        <input id="password" name="password" type="password" required minlength="6"
+                               autocomplete="new-password"
+                               placeholder="Mindestens 6 Zeichen"
+                               class="h-11 w-full rounded-md border border-input bg-background pl-9.75 pr-3 text-[14px] text-foreground
+                                      placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow]
+                                      focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
+                    </div>
+                </div>
+
+                <!-- Confirm the password before submission. -->
+                <div class="grid gap-2.25">
+                    <label for="confirmPassword" class="text-[13px] font-medium">Passwort bestätigen *</label>
+                    <div class="relative">
+                        <i data-lucide="lock-keyhole" class="absolute left-3.25 top-3.25 size-4.25 text-muted-foreground pointer-events-none"></i>
+                        <input id="confirmPassword" name="confirmPassword" type="password" required minlength="6"
+                               autocomplete="new-password"
+                               placeholder="Passwort wiederholen"
+                               class="h-11 w-full rounded-md border border-input bg-background pl-9.75 pr-3 text-[14px] text-foreground
+                                      placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow]
+                                      focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
+                    </div>
+                </div>
+
+                <!-- Submit the registration form. -->
+                <button type="submit"
+                        class="mt-0.75 inline-flex h-11.75 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary
+                               text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                    Konto erstellen
+                </button>
             </form>
-        </div>
-    </div>
 
-    <!--
-      Password match validation script.
-      Ensures that password and confirm password fields match before submission.
-    -->
-    <script src="/js/register.js"></script>
+            <!-- Link existing users to sign-in. -->
+            <p class="mt-5.5 text-center text-[12px] text-muted-foreground">
+                Bereits registriert?
+                <a th:href="@{/login}"
+                   class="text-foreground underline underline-offset-4 decoration-primary hover:text-muted-foreground">Hier anmelden</a>
+            </p>
+        </div>
+    </main>
+
+    <!-- Include the shared footer. -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Ensure both password fields match before submission. -->
+    <script th:src="@{/js/register.js}"></script>
+    <script>lucide.createIcons();</script>
 </body>
 </html>
