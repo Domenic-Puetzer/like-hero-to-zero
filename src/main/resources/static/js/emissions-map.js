@@ -46,13 +46,13 @@ function initMap() {
         worldCopyJump: false,
     }).setView([20, 0], 2);
     
-    // Basis-Kartenlayer
+    // Add the base map tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '© OpenStreetMap contributors',
     }).addTo(map);
     
-    // Layer für Marker
+    // Add the marker layer
     markersLayer = L.layerGroup().addTo(map);
 }
 
@@ -383,10 +383,10 @@ async function reloadEmissionsData() {
             const newData = await response.json();
             console.log('Loaded', newData.length, 'emission records');
             
-            // Globale Daten aktualisieren
+            // Replace the current emissions data with the API response
             emissionsData = newData;
             
-            // Marker neu erstellen
+            // Recreate the map markers
             markersLayer.clearLayers();
             addCountryMarkers();
             
@@ -424,7 +424,7 @@ function resetView() {
  * Updates markers with the latest data from the backend API.
  */
 function refreshData() {
-    // Verwende die neue reloadEmissionsData Funktion statt location.reload()
+    // Refresh emissions data without reloading the page
     reloadEmissionsData();
 }
 
@@ -492,7 +492,7 @@ async function initEmissionsMap(data, selected) {
     console.log('Loading latest emissions data including scientist uploads...');
     await reloadEmissionsData();
     
-    setupEventListeners(); // Event Listeners für Template
+    setupEventListeners(); // Register the map event handlers
     
     // If a country is already selected, load its data
     if (selectedCountry) {

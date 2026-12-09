@@ -1,208 +1,196 @@
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
-    <title>CO₂ Emissionsdaten - Weltkarte</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="/css/emissions-map.css" />
-</head>
-<body class="bg-gray-50">
-    <!--
-      Main navigation bar fragment inclusion.
-      Provides consistent navigation across all pages.
-    -->
+<!-- Include the shared page head. -->
+<head th:replace="~{fragments/head :: head('CO₂ Daten')}"></head>
+<body class="min-h-svh flex flex-col">
+    <!-- Include the shared navigation bar. -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-    <div class="max-w-full mx-auto px-20 py-6">
-        <!--
-          Header and legend section.
-          Displays the map title, search, and legend for emission levels.
-        -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <!--
-              Header and search area (left).
-              Allows users to search for a country and interact with the map.
-            -->
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <h2 class="text-3xl font-bold text-gray-900 mb-4">🌍 CO₂ Emissionen - Interaktive Weltkarte</h2>
-                <p class="text-gray-600 mb-6">Klicken Sie auf ein Land für Details oder suchen Sie gezielt:</p>
-                
-                <div class="flex flex-wrap gap-3">
-                    <input type="text" class="flex-1 min-w-60 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" 
-                           id="countrySearch" 
-                           placeholder="Land eingeben (z.B. Germany)" 
-                           th:value="${selectedCountry}">
-                    <button type="button" class="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-3 rounded-lg transition-colors" onclick="searchCountry()">
-                        🔍 Suchen
+    <!-- Load Leaflet and map-specific styles. -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" th:href="@{/css/emissions-map.css}">
+
+    <main class="w-full max-w-7xl mx-auto flex-1 px-12 pt-10.5 pb-8 animate-enter
+                 max-compact:px-8 max-mobile:px-5.5 max-mobile:py-8.75">
+
+        <h1 class="flex items-center gap-3.5 text-[32px] leading-tight max-mobile:gap-2.5 max-mobile:text-[25px]">
+            <i data-lucide="earth" stroke-width="1.5" class="size-7 shrink-0 text-primary max-mobile:size-6"></i>
+            CO₂ Emissionen - Interaktive Weltkarte
+        </h1>
+        <p class="mt-3 text-[14px] leading-[1.7] text-muted-foreground">Klicken Sie auf ein Land für Details oder suchen Sie gezielt:</p>
+
+        <!-- Search for a country and view the emission color scale. -->
+        <div class="my-6.5 grid grid-cols-[1.15fr_1fr] items-start gap-13.5
+                    max-mobile:grid-cols-[minmax(0,1fr)] max-mobile:gap-5.75">
+
+            <!-- Enter a country name to load its emissions data. -->
+            <div>
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2.25">
+                    <input type="text" id="countrySearch"
+                           aria-label="Land eingeben"
+                           placeholder="Land eingeben (z.B. Germany)"
+                           th:value="${selectedCountry}"
+                           class="h-11 w-full rounded-md border border-input bg-background px-3 text-[14px] text-foreground
+                                  placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow]
+                                  focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30">
+                    <button type="button" onclick="searchCountry()"
+                            class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-primary px-4 text-[14px] font-medium
+                                   text-primary-foreground transition-colors hover:bg-primary/90">
+                        <i data-lucide="search" class="size-4"></i>
+                        Suchen
                     </button>
                 </div>
-                <div class="flex flex-wrap gap-3 mt-3">
-                    <button type="button" class="bg-gray-500 hover:bg-gray-600 text-white font-bold px-6 py-3 rounded-lg transition-colors" onclick="resetView()">
-                        🌍 Zurücksetzen
+                <div class="mt-2.5 flex gap-2">
+                    <button type="button" onclick="resetView()"
+                            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3
+                                   text-[13px] font-medium transition-colors hover:bg-muted">
+                        <i data-lucide="rotate-ccw" class="size-3.75"></i>
+                        Zurücksetzen
                     </button>
-                    <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-lg transition-colors" onclick="refreshData()">
-                        🔄 Aktualisieren
+                    <button type="button" onclick="refreshData()"
+                            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3
+                                   text-[13px] font-medium transition-colors hover:bg-muted">
+                        <i data-lucide="refresh-cw" class="size-3.75"></i>
+                        Aktualisieren
                     </button>
                 </div>
             </div>
 
-            <!--
-              Legend section (right).
-              Explains the color coding for emission levels on the map.
-            -->
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <h6 class="text-xl font-bold text-gray-900 mb-4">📊 CO₂-Emissionen Legende</h6>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="flex items-center">
-                        <span class="w-4 h-4 rounded-full mr-3 flex-shrink-0" style="background: #2166ac;"></span>
-                        <span class="text-sm"><strong>Sehr niedrig:</strong> < 100k kt</span>
+            <!-- Explain the colors used for emission levels on the map. -->
+            <aside class="border-l border-border pl-7.5
+                          max-mobile:border-l-0 max-mobile:border-t max-mobile:px-0 max-mobile:pt-5">
+                <h2 class="mb-3.25 flex items-center gap-2 text-[13px] font-semibold">
+                    <i data-lucide="chart-column" class="size-3.75"></i>
+                    CO₂-Emissionen Legende
+                </h2>
+                <div class="grid grid-cols-[1fr_1fr] gap-x-5 gap-y-2.75 text-[11px]
+                            max-mobile:gap-x-3 max-mobile:gap-y-2.5 max-mobile:text-[10px]">
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="size-2.25 shrink-0 rounded-full bg-[#2166ac]"></span>
+                        <span><strong>Sehr niedrig:</strong> &lt; 100k kt</span>
                     </div>
-                    <div class="flex items-center">
-                        <span class="w-4 h-4 rounded-full mr-3 flex-shrink-0" style="background: #5aae61;"></span>
-                        <span class="text-sm"><strong>Niedrig:</strong> 100k - 500k kt</span>
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="size-2.25 shrink-0 rounded-full bg-[#5aae61]"></span>
+                        <span><strong>Niedrig:</strong> 100k - 500k kt</span>
                     </div>
-                    <div class="flex items-center">
-                        <span class="w-4 h-4 rounded-full mr-3 flex-shrink-0" style="background: #a50026;"></span>
-                        <span class="text-sm"><strong>Mittel:</strong> 500k - 2M kt</span>
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="size-2.25 shrink-0 rounded-full bg-[#a50026]"></span>
+                        <span><strong>Mittel:</strong> 500k - 2M kt</span>
                     </div>
-                    <div class="flex items-center">
-                        <span class="w-4 h-4 rounded-full mr-3 flex-shrink-0" style="background: #d73027;"></span>
-                        <span class="text-sm"><strong>Hoch:</strong> 2M - 5M kt</span>
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="size-2.25 shrink-0 rounded-full bg-[#d73027]"></span>
+                        <span><strong>Hoch:</strong> 2M - 5M kt</span>
                     </div>
-                    <div class="flex items-center">
-                        <span class="w-4 h-4 rounded-full mr-3 flex-shrink-0" style="background: #40004b;"></span>
-                        <span class="text-sm"><strong>Sehr hoch:</strong> > 5M kt</span>
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="size-2.25 shrink-0 rounded-full bg-[#40004b]"></span>
+                        <span><strong>Sehr hoch:</strong> &gt; 5M kt</span>
                     </div>
-                    <div class="flex items-center">
-                        <span class="w-4 h-4 rounded-full mr-3 flex-shrink-0" style="background: #cccccc;"></span>
-                        <span class="text-sm"><strong>Keine Daten</strong></span>
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="size-2.25 shrink-0 rounded-full bg-[#cccccc]"></span>
+                        <span><strong>Keine Daten</strong></span>
                     </div>
                 </div>
-            </div>
+            </aside>
         </div>
 
-        <!--
-          Main content grid.
-          Contains the country data panel and the interactive world map.
-        -->
+        <!-- Display country details beside the interactive map. -->
         <div class="grid grid-cols-12 gap-6" id="main-content">
-            
-            <!--
-              Country data panel (left).
-              Displays detailed emission data for the selected country.
-            -->
+
+            <!-- Show emission records for the selected country. -->
             <div class="col-span-12 lg:col-span-4" id="country-panel" style="display: none;">
-                <div class="bg-blue-50 border border-blue-200 rounded-xl shadow-lg p-6 h-full">
-                    <h4 class="text-2xl font-bold text-blue-900 mb-6 text-center">
-                        🔍 <span id="country-name"></span>
-                    </h4>
-                    
-                    <!--
-                      Data available section.
-                      Shows emission data table for the selected country.
-                    -->
+                <div class="h-full rounded-md border border-border bg-card p-6 max-mobile:p-5.5">
+                    <h2 class="flex items-center gap-2.5 text-[20px]">
+                        <i data-lucide="map-pin" stroke-width="1.5" class="size-5 shrink-0 text-primary"></i>
+                        <span id="country-name"></span>
+                    </h2>
+
+                    <!-- List emission records for the selected country. -->
                     <div id="data-available-section" style="display: none;">
-                        <h6 class="text-lg font-semibold text-blue-900 mb-4">Jahres-Entwicklung der CO₂-Emissionen:</h6>
-                        <div class="bg-white rounded-lg border border-blue-200 overflow-hidden">
-                            <div style="max-height: 500px; overflow-y: auto;">
-                                <table class="w-full text-sm">
-                                    <thead class="bg-blue-100 sticky top-0">
-                                        <tr>
-                                            <th class="px-4 py-3 text-left font-semibold text-blue-900 border-b border-blue-200">Jahr</th>
-                                            <th class="px-4 py-3 text-left font-semibold text-blue-900 border-b border-blue-200">CO₂ (kt)</th>
-                                            <th class="px-4 py-3 text-left font-semibold text-blue-900 border-b border-blue-200">Quelle</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="emissions-table-body" class="divide-y divide-blue-100">
-                                        <!-- Dynamic data will be inserted here -->
-                                    </tbody>
-                                </table>
-                            </div>
+                        <p class="mt-2 mb-4.5 text-[13px] text-muted-foreground">Jahres-Entwicklung der CO₂-Emissionen</p>
+
+                        <div class="max-h-[500px] overflow-y-auto border-t border-foreground">
+                            <table class="w-full border-collapse text-[12px]
+                                          [&_td]:border-b [&_td]:border-border [&_td]:py-2.75 [&_td]:px-3.25 [&_td:first-child]:pl-0
+                                          [&_td:first-child]:font-mono [&_td:nth-child(2)]:font-mono">
+                                <thead class="sticky top-0 bg-card">
+                                    <tr>
+                                        <th class="border-b border-border py-3.5 pr-3.25 text-left text-[10px] font-medium text-muted-foreground">Jahr</th>
+                                        <th class="border-b border-border py-3.5 px-3.25 text-left text-[10px] font-medium text-muted-foreground">CO₂ (kt)</th>
+                                        <th class="border-b border-border py-3.5 px-3.25 text-left text-[10px] font-medium text-muted-foreground">Quelle</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="emissions-table-body">
+                                    <!-- Render the selected country's emissions table here. -->
+                                </tbody>
+                            </table>
                         </div>
-                        <div class="mt-6 space-y-3">
-                            <button class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md" 
-                                    id="back-to-map-btn">
-                                🌍 Zurück zur Karte
+
+                        <div class="mt-6 grid gap-2.5">
+                            <button id="back-to-map-btn"
+                                    class="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary
+                                           text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                                <i data-lucide="earth" class="size-4"></i>
+                                Zurück zur Karte
                             </button>
-                            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md" 
-                                    id="export-data-btn">
-                                📥 Daten exportieren
+                            <button id="export-data-btn"
+                                    class="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-input
+                                           bg-background text-[14px] font-medium transition-colors hover:bg-muted">
+                                <i data-lucide="download" class="size-4"></i>
+                                Daten exportieren
                             </button>
                         </div>
                     </div>
-                    
-                    <!--
-                      No data section.
-                      Shown when no emission data is available for the selected country.
-                    -->
+
+                    <!-- Show this message when no records are available for the selected country. -->
                     <div id="no-data-section" style="display: none;">
-                        <div class="text-center">
-                            <div class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span class="text-3xl">⚠️</span>
-                            </div>
-                            <p class="text-yellow-700 text-lg mb-6">Keine Daten verfügbar</p>
-                            <button class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md" 
-                                    id="back-to-map-no-data-btn">
-                                🌍 Zurück zur Karte
-                            </button>
+                        <div class="mt-5 flex items-center gap-2.5 rounded-md border-l-2 border-registration bg-registration/15 py-3 px-4 text-[13px]">
+                            <i data-lucide="triangle-alert" class="size-4 shrink-0"></i>
+                            Keine Daten verfügbar
                         </div>
+                        <button id="back-to-map-no-data-btn"
+                                class="mt-6 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary
+                                       text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                            <i data-lucide="earth" class="size-4"></i>
+                            Zurück zur Karte
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!--
-              World map container (right).
-              Displays the interactive Leaflet map.
-            -->
+            <!-- Render the interactive Leaflet map here. -->
             <div class="col-span-12" id="map-container">
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden relative">
-                    <div id="worldMap" style="height: 800px; max-height: 800px; width: 100%;"></div>
-                    
-                    <!--
-                      Loading spinner overlay.
-                      Shown while map data is loading.
-                    -->
-                    <div class="absolute inset-0 bg-white bg-opacity-90 flex items-center justify-center" id="loading-spinner" style="display: none;">
+                <div class="relative overflow-hidden rounded-md border border-border bg-map-ocean">
+                    <div id="worldMap" class="h-[680px] w-full max-mobile:h-107.5"></div>
+
+                    <!-- Show the spinner while map data is loading. -->
+                    <div id="loading-spinner" style="display: none;"
+                         class="absolute inset-0 z-[1000] flex items-center justify-center bg-background/90">
                         <div class="text-center">
-                            <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-green-600 mx-auto"></div>
-                            <p class="mt-4 text-gray-700 text-lg">Länderdaten werden geladen...</p>
+                            <div class="mx-auto size-10 animate-spin rounded-full border-3 border-border border-t-primary"></div>
+                            <p class="mt-4 text-[13px] text-muted-foreground">Länderdaten werden geladen...</p>
                         </div>
                     </div>
                 </div>
             </div>
-            
         </div>
-    </div>
-    <footer class="bg-gray-800 text-white py-8">
-        <div class="max-w-6xl mx-auto px-4 text-center">
-            <p class="text-gray-400">© 2026 Like Hero To Zero - Für eine nachhaltigere Zukunft</p>
-        </div>
-    </footer>
+    </main>
 
-    <!--
-      JavaScript dependencies and modules.
-      Includes Leaflet, map logic, and navbar highlighting.
-    -->
+    <!-- Include the shared footer. -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Load Leaflet and initialize the emissions map. -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="/js/emissions-map.js"></script>
-    
-    <!-- Navbar Active Highlighting -->
-    <script src="/js/navbar-active.js"></script>
-    
-    <!--
-      Passes backend data to the map initialization function.
-      Ensures the map is initialized with the correct emissions data and selected country.
-    -->
+    <script th:src="@{/js/emissions-map.js}"></script>
+    <script>lucide.createIcons();</script>
+
+    <!-- Provide the initial emissions data and selected country to the map module. -->
     <script th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function() {
             const emissionsData = /*[[${allEmissions}]]*/ [];
             const selectedCountry = /*[[${selectedCountry}]]*/ null;
-            
+
             initEmissionsMap(emissionsData, selectedCountry);
         });
     </script>
+</body>
+</html>
