@@ -1,45 +1,4 @@
-#worldMap { 
-    height: 600px; 
-    width: 100%; 
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-}
-.country-info {
-    background: white;
-    padding: 15px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    margin-bottom: 20px;
-}
-.legend {
-    background: white;
-    padding: 10px;
-    border-radius: 5px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.2);
-}
-.legend-item {
-    display: flex;
-    align-items: center;
-    margin: 5px 0;
-}
-.legend-color {
-    width: 20px;
-    height: 20px;
-    margin-right: 10px;
-    border-radius: 3px;
-}
-.search-panel {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    margin-bottom: 20px;
-}
-.loading-spinner {
-    display: none;
-    text-align: center;
-    padding: 20px;
-}
+/* Slide the country panel in when it opens */
 #country-panel {
     animation: slideIn 0.3s ease-in-out;
 }
@@ -47,3 +6,32 @@
     from { opacity: 0; transform: translateX(-20px); }
     to { opacity: 1; transform: translateX(0); }
 }
+
+/* Leaflet theme overrides */
+.leaflet-container { font-family: var(--font-sans), sans-serif; }
+.leaflet-tile-pane { filter: saturate(.35) contrast(.95); } /* mute the tiles so the markers stand out */
+
+/* Popups */
+.leaflet-popup-content-wrapper {
+    border-radius: 4px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    box-shadow: 0 6px 24px rgb(0 0 0 / .18);
+}
+.leaflet-popup-tip { background: var(--color-background); }
+.leaflet-popup-content { margin: 16px 18px; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--color-muted-foreground); }
+
+/* Zoom buttons and attribution */
+.leaflet-bar {
+    border: 1px solid var(--color-border) !important; /* Leaflet sets its border with !important */
+    border-radius: 4px;
+    box-shadow: none;
+}
+.leaflet-bar a {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    border-bottom-color: var(--color-border);
+}
+.leaflet-bar a:hover { background: var(--color-muted); }
+.leaflet-control-attribution { font-size: 9px; color: var(--color-muted-foreground); }
