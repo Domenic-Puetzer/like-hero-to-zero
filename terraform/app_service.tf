@@ -78,7 +78,7 @@ resource "azurerm_linux_web_app" "main" {
     # always_on: true keeps the app loaded even without requests.
     # false lets Azure unload it after idle time, so the next request
     # triggers a slow cold start.
-    always_on = false
+    always_on = true
 
     # Front Door only (enable_front_door = true): accept requests solely from
     # Front Door (service tag) and only from our own profile (header X-Azure-FDID).
