@@ -9,6 +9,8 @@
 
 /* Leaflet theme overrides */
 .leaflet-container { font-family: var(--font-sans), sans-serif; }
+/* Ocean color of the muted tiles: the empty strip at the date line blends in as water */
+.leaflet-container { background: #bccace; }
 .leaflet-tile-pane { filter: saturate(.35) contrast(.95); } /* mute the tiles so the markers stand out */
 
 /* Popups */

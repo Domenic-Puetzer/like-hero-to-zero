@@ -48,6 +48,19 @@ async function loadCountryCoordinates() {
     }
 }
 
+// Visible area of the map: Antarctica is left out (no country data there).
+// Slightly wider than 360° so markers at the date line (Fiji, Chukotka) are not clipped.
+const WORLD_BOUNDS = L.latLngBounds([[-58, -190], [84, 190]]);
+
+/**
+ * Sets the minimum zoom so the map always fills the container and never shows empty space.
+ * Depends on the container size, so it also runs on window resize.
+ */
+function updateMinZoom() {
+    map.invalidateSize();
+    map.setMinZoom(map.getBoundsZoom(WORLD_BOUNDS, true));
+}
+
 /**
  * Initializes the Leaflet map and adds the base tile layer and marker layer group.
  * Sets up the world map view with OpenStreetMap tiles and creates an empty
@@ -56,11 +69,20 @@ async function loadCountryCoordinates() {
 function initMap() {
     map = L.map('worldMap', {
         worldCopyJump: false,
+        maxBounds: WORLD_BOUNDS,
+        maxBoundsViscosity: 1.0,  // hard stop at the edges
+        zoomSnap: 0.25,           // allows fractional zoom levels for the minimum zoom
+        zoomDelta: 0.5
     }).setView([20, 0], 2);
+
+    updateMinZoom();
+    map.setView([20, 0], map.getMinZoom());
+    window.addEventListener('resize', updateMinZoom);
     
-    // Add the base map tile layer
+    // Add the base map tile layer (noWrap: the world does not repeat horizontally)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
+        noWrap: true,
         attribution: '© OpenStreetMap contributors',
     }).addTo(map);
     
@@ -264,7 +286,7 @@ function closeCountryPanel() {
     resetMarkerHighlight();
     selectedCountry = null;
     if (map) {
-        map.setView([20, 0], 2);
+        map.setView([20, 0], map.getMinZoom());
     }
 }
 
