@@ -5,7 +5,7 @@
  * @var db_username  administrator login (sensitive)
  * @var db_password  administrator password (sensitive)
  *
- * Version 8.4 is used because it is the lates long-term support (LTS) version at the time of writing.
+ * Version 8.4 is used because it is the latest long-term support (LTS) version at the time of writing.
  * Burstable tiers can run with reduced performance once their CPU credits
  * are used up.
  */

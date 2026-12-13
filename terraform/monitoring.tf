@@ -115,7 +115,7 @@ resource "azurerm_monitor_metric_alert" "http_5xx" {
 resource "azurerm_consumption_budget_resource_group" "main" {
   name              = "budget-${var.project_name}"
   resource_group_id = azurerm_resource_group.main.id
-  amount            = 10
+  amount            = 300
   time_grain        = "Monthly"
 
   time_period {
