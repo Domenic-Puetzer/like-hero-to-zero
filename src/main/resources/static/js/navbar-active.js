@@ -1,40 +1,25 @@
 /**
- * Highlights the active navigation link in the navbar based on the current URL path.
- * Removes the active class from all navigation links and adds it to the link
- * that matches the current page.
- *
- * Runs after the DOM content is fully loaded.
+ * Marks the navigation link that matches the current URL with `aria-current="page"`.
+ * Keeps the mobile menu's expanded state, label, and icons in sync with its visibility.
  */
-document.addEventListener('DOMContentLoaded', function() {
-    const currentPath = window.location.pathname;
-    console.log('Current path:', currentPath); // Debug log
+document.addEventListener('DOMContentLoaded', () => {
+    const path = window.location.pathname;
 
-    // Remove active classes from all navigation links
-    const navLinks = document.querySelectorAll('#nav-home, #nav-emissions, #nav-dashboard');
-    console.log('Found nav links:', navLinks.length); // Debug log
-
-    navLinks.forEach(link => {
-        link.classList.remove('border-b-2', 'border-yellow-300');
+    document.querySelectorAll('#nav-links a[id^="nav-"]').forEach(link => {
+        const href = new URL(link.href).pathname;
+        const isActive = link.dataset.navMatch === 'exact' ? path === href : path.startsWith(href);
+        if (isActive) {
+            link.setAttribute('aria-current', 'page');
+        }
     });
 
-    // Add active class based on current URL
-    if (currentPath === '/') {
-        const homeLink = document.getElementById('nav-home');
-        if (homeLink) {
-            homeLink.classList.add('border-b-2', 'border-yellow-300');
-            console.log('Home link activated');
-        }
-    } else if (currentPath === '/emissions') {
-        const emissionsLink = document.getElementById('nav-emissions');
-        if (emissionsLink) {
-            emissionsLink.classList.add('border-b-2', 'border-yellow-300');
-            console.log('Emissions link activated');
-        }
-    } else if (currentPath.startsWith('/scientist')) {
-        const dashboardLink = document.getElementById('nav-dashboard');
-        if (dashboardLink) {
-            dashboardLink.classList.add('border-b-2', 'border-yellow-300');
-            console.log('Dashboard link activated');
-        }
-    }
+    const toggle = document.getElementById('nav-toggle');
+    const nav = document.getElementById('nav-links');
+    toggle.addEventListener('click', () => {
+        const isOpen = nav.toggleAttribute('data-open');
+        toggle.setAttribute('aria-expanded', isOpen);
+        toggle.setAttribute('aria-label', isOpen ? 'Menü schließen' : 'Menü öffnen');
+        toggle.querySelector('[data-menu-icon="open"]').classList.toggle('hidden', isOpen);
+        toggle.querySelector('[data-menu-icon="close"]').classList.toggle('hidden', !isOpen);
+    });
 });

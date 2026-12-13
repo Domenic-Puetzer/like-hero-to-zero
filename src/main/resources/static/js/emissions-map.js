@@ -11,6 +11,18 @@ let map;
 let markersLayer;
 let countryCoords = {};
 
+// Marker colors. Same values as the legend in emissions.html (bg-data-* theme colors).
+const COLORS = {
+    none: '#c9cecb',
+    veryLow: '#3583c3',
+    low: '#62b889',
+    medium: '#e5a630',
+    high: '#d64a2f',
+    veryHigh: '#5e1f6e'
+};
+const MARKER_STROKE = '#f6f8f7';          // theme: map-land
+const MARKER_STROKE_SELECTED = '#0e1a15';   // theme: foreground
+
 /**
  * Loads country coordinates from a JSON file and stores them in a lookup object.
  * Converts the JSON data format to a simple country-to-coordinates mapping
@@ -46,14 +58,19 @@ function initMap() {
         worldCopyJump: false,
     }).setView([20, 0], 2);
     
-    // Basis-Kartenlayer
+    // Add the base map tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '© OpenStreetMap contributors',
     }).addTo(map);
     
-    // Layer für Marker
+    // Add the marker layer
     markersLayer = L.layerGroup().addTo(map);
+
+    // Popup content is only added to the DOM when it opens, so render its icons then
+    map.on('popupopen', () => {
+        if (window.lucide) lucide.createIcons();
+    });
 }
 
 /**
@@ -64,12 +81,12 @@ function initMap() {
  * @returns {string} The corresponding color hex code
  */
 function getColor(co2Value) {
-    if (!co2Value || co2Value === 0) return '#cccccc';
-    if (co2Value < 100000) return '#2166ac';
-    if (co2Value < 500000) return '#5aae61';
-    if (co2Value < 2000000) return '#a50026';
-    if (co2Value < 5000000) return '#d73027';
-    return '#40004b';
+    if (!co2Value || co2Value === 0) return COLORS.none;
+    if (co2Value < 100000) return COLORS.veryLow;
+    if (co2Value < 500000) return COLORS.low;
+    if (co2Value < 2000000) return COLORS.medium;
+    if (co2Value < 5000000) return COLORS.high;
+    return COLORS.veryHigh;
 }
 
 /**
@@ -122,6 +139,37 @@ async function loadCountryData(countryName) {
 }
 
 /**
+ * Builds the source badge for a table row (scientist upload, API or database).
+ * @param {string} dataSource - Source text of the record
+ * @returns {HTMLElement} The badge element
+ */
+function createSourceBadge(dataSource) {
+    let icon = 'database';
+    let label = 'Datenbank';
+    let tone = 'bg-muted text-muted-foreground';
+
+    if (dataSource && dataSource.includes('Scientist Upload')) {
+        icon = 'microscope';
+        label = 'Scientist';
+        tone = 'bg-primary/15 text-foreground';
+    } else if (dataSource && dataSource.includes('API')) {
+        icon = 'globe';
+        label = 'API';
+    }
+
+    const badge = document.createElement('span');
+    badge.className = `inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[10px] ${tone}`;
+
+    const iconElement = document.createElement('i');
+    iconElement.setAttribute('data-lucide', icon);
+    iconElement.className = 'size-3';
+
+    badge.appendChild(iconElement);
+    badge.appendChild(document.createTextNode(label));
+    return badge;
+}
+
+/**
  * Displays the country detail panel with emission data for the selected country.
  * Populates the data table with emissions sorted by year, adjusts the map layout,
  * and shows appropriate sections based on data availability.
@@ -158,35 +206,29 @@ function displayCountryPanel(countryName, emissions) {
         emissions.sort((a, b) => b.year - a.year);
         
         emissions.forEach(emission => {
+            // Borders, padding and mono font for the cells come from the table classes in emissions.html
             const row = document.createElement('tr');
-            row.className = 'hover:bg-blue-50 transition-colors';
-            
+            row.className = 'transition-colors hover:bg-muted/60';
+
             const yearCell = document.createElement('td');
-            yearCell.className = 'px-4 py-2 font-medium text-blue-900';
+            yearCell.className = 'font-medium';
             yearCell.textContent = emission.year;
-            
+
             const co2Cell = document.createElement('td');
-            co2Cell.className = 'px-4 py-2';
             co2Cell.textContent = emission.co2EmissionKt.toLocaleString('de-DE');
-            
-            // New column for data source
+
             const sourceCell = document.createElement('td');
-            sourceCell.className = 'px-4 py-2 text-xs';
-            
-            // Check if data is from scientist upload, API, or database
-            if (emission.dataSource && emission.dataSource.includes('Scientist Upload')) {
-                sourceCell.innerHTML = '<span class="bg-green-100 text-green-800 px-2 py-1 rounded-full">🔬 Scientist</span>';
-            } else if (emission.dataSource && emission.dataSource.includes('API')) {
-                sourceCell.innerHTML = '<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">🌐 API</span>';
-            } else {
-                sourceCell.innerHTML = '<span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full">📊 Datenbank</span>';
-            }
-            
+            sourceCell.className = 'text-[10px]';
+            sourceCell.appendChild(createSourceBadge(emission.dataSource));
+
             row.appendChild(yearCell);
             row.appendChild(co2Cell);
             row.appendChild(sourceCell);
             tableBody.appendChild(row);
         });
+
+        // Render the icons of the new rows
+        if (window.lucide) lucide.createIcons();
         
         // Update export button event handler
         exportBtn.onclick = () => downloadCountryData(countryName);
@@ -255,20 +297,21 @@ function setupEventListeners() {
 
 /**
  * Highlights the marker for the selected country on the map.
- * Changes the selected marker to gold color while resetting others to default.
+ * Gives the selected marker a dark outline and resets all others to the default outline.
  * @param {string} countryName - The name of the country to highlight
  */
 function highlightCountryMarker(countryName) {
     markersLayer.eachLayer(layer => {
         if (layer.countryName === countryName) {
             layer.setStyle({
-                weight: 4,
-                color: '#FFD700'
+                weight: 2.5,
+                color: MARKER_STROKE_SELECTED
             });
+            layer.bringToFront();
         } else {
             layer.setStyle({
-                weight: 1,
-                color: '#000'
+                weight: 1.3,
+                color: MARKER_STROKE
             });
         }
     });
@@ -281,8 +324,8 @@ function highlightCountryMarker(countryName) {
 function resetMarkerHighlight() {
     markersLayer.eachLayer(layer => {
         layer.setStyle({
-            weight: 1,
-            color: '#000'
+            weight: 1.3,
+            color: MARKER_STROKE
         });
     });
 }
@@ -295,36 +338,59 @@ function resetMarkerHighlight() {
  * @returns {HTMLElement} The DOM element containing the popup content
  */
 function createPopupContent(country, data) {
+    // <div> instead of <p>: Leaflet adds its own margins to popup paragraphs
     const container = document.createElement('div');
-    
-    const title = document.createElement('h6');
-    const titleStrong = document.createElement('strong');
-    titleStrong.textContent = country;
-    title.appendChild(titleStrong);
-    
-    const yearParagraph = document.createElement('p');
-    const yearStrong = document.createElement('strong');
-    yearStrong.textContent = 'Jahr: ';
-    yearParagraph.appendChild(yearStrong);
-    yearParagraph.appendChild(document.createTextNode(data.year));
-    
-    const emissionsParagraph = document.createElement('p');
-    const emissionsStrong = document.createElement('strong');
-    emissionsStrong.textContent = 'CO₂ Emissionen: ';
-    emissionsParagraph.appendChild(emissionsStrong);
-    emissionsParagraph.appendChild(document.createTextNode(`${data.co2EmissionKt.toLocaleString()} kt`));
-    
+    container.className = 'min-w-44 font-sans text-foreground';
+
+    const title = document.createElement('div');
+    title.className = 'font-display text-[15px] font-semibold leading-tight';
+    title.textContent = country;
+
+    const rows = document.createElement('div');
+    rows.className = 'mt-2.5 grid gap-1 text-[12px]';
+    rows.appendChild(createPopupRow('Jahr', String(data.year)));
+    rows.appendChild(createPopupRow('CO₂ Emissionen', `${data.co2EmissionKt.toLocaleString('de-DE')} kt`));
+
     const button = document.createElement('button');
-    button.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-sm transition-colors';
-    button.textContent = '📊 Details anzeigen';
+    button.type = 'button';
+    button.className = 'mt-3.5 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 text-[12px] '
+        + 'font-medium text-primary-foreground transition-colors hover:bg-primary/90';
+
+    const buttonIcon = document.createElement('i');
+    buttonIcon.setAttribute('data-lucide', 'chart-column');
+    buttonIcon.className = 'size-3.5';
+    button.appendChild(buttonIcon);
+    button.appendChild(document.createTextNode('Details anzeigen'));
     button.addEventListener('click', () => loadCountryData(country));
-    
+
     container.appendChild(title);
-    container.appendChild(yearParagraph);
-    container.appendChild(emissionsParagraph);
+    container.appendChild(rows);
     container.appendChild(button);
-    
+
     return container;
+}
+
+/**
+ * Creates a label/value row for the popup.
+ * @param {string} label - Row label
+ * @param {string} value - Row value, shown in monospace
+ * @returns {HTMLElement} The row element
+ */
+function createPopupRow(label, value) {
+    const row = document.createElement('div');
+    row.className = 'flex justify-between gap-4';
+
+    const labelElement = document.createElement('span');
+    labelElement.className = 'text-muted-foreground';
+    labelElement.textContent = label;
+
+    const valueElement = document.createElement('span');
+    valueElement.className = 'font-mono';
+    valueElement.textContent = value;
+
+    row.appendChild(labelElement);
+    row.appendChild(valueElement);
+    return row;
 }
 
 /**
@@ -353,10 +419,10 @@ function addCountryMarkers() {
             const circle = L.circleMarker(coords, {
                 radius: radius,
                 fillColor: color,
-                color: '#000',
-                weight: 1,
+                color: MARKER_STROKE,
+                weight: 1.3,
                 opacity: 1,
-                fillOpacity: 0.8
+                fillOpacity: 0.88
             });
             
             circle.countryName = country;
@@ -383,10 +449,10 @@ async function reloadEmissionsData() {
             const newData = await response.json();
             console.log('Loaded', newData.length, 'emission records');
             
-            // Globale Daten aktualisieren
+            // Replace the current emissions data with the API response
             emissionsData = newData;
             
-            // Marker neu erstellen
+            // Recreate the map markers
             markersLayer.clearLayers();
             addCountryMarkers();
             
@@ -424,7 +490,7 @@ function resetView() {
  * Updates markers with the latest data from the backend API.
  */
 function refreshData() {
-    // Verwende die neue reloadEmissionsData Funktion statt location.reload()
+    // Refresh emissions data without reloading the page
     reloadEmissionsData();
 }
 
@@ -492,7 +558,7 @@ async function initEmissionsMap(data, selected) {
     console.log('Loading latest emissions data including scientist uploads...');
     await reloadEmissionsData();
     
-    setupEventListeners(); // Event Listeners für Template
+    setupEventListeners(); // Register the map event handlers
     
     // If a country is already selected, load its data
     if (selectedCountry) {
