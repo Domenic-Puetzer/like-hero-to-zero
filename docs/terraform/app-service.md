@@ -27,9 +27,9 @@ It provides the compute for the application: an App Service plan (size and price
 | Runtime | Java SE 21 |
 | `https_only` | `true` (HTTP is redirected to HTTPS) |
 | Identity | System-assigned Managed Identity |
-| `always_on` | `false` |
+| `always_on` | `true` |
 
-`always_on = false` lets Azure unload the app after idle time. The next request then triggers a slow cold start.
+`always_on = true` keeps the app loaded even without requests and avoids a slow cold start on the next request.
 
 The JAR file is **not** part of Terraform. It is deployed with `az webapp deploy`. A new web app stays empty until then.
 
