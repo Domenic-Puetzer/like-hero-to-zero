@@ -1,6 +1,6 @@
 # App Service
 
-File: `app_service.tf`. Back to the [Terraform README](https://github.com/Domenic-Puetzer/like-hero-to-zero/blob/master/terraform/README.md).
+Files: `app_service.tf` (plan and web app), `monitoring.tf` (autoscale setting). Back to the [Terraform README](https://github.com/Domenic-Puetzer/like-hero-to-zero/blob/master/terraform/README.md).
 
 ## What it does
 

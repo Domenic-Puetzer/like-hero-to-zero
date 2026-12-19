@@ -161,7 +161,7 @@ set TF_VAR_alert_email=
 
 ## 🔧 Technologies
 
-- Terraform (>= 1.5) with the providers `azurerm` (~> 4.0) and `random` (~> 3.0)
+- Terraform (>= 1.5) with the providers `azurerm` (~> 4.0), `random` (~> 3.0) and `time` (~> 0.14)
 - Azure App Service (Linux, Java 21)
 - Azure Database for MySQL Flexible Server 8.4
 - Azure Key Vault with Managed Identity
@@ -198,10 +198,10 @@ set TF_VAR_alert_email=
 terraform/
  ├─ main.tf                # Resource group, random suffix
  ├─ providers.tf           # Terraform and provider versions, azurerm settings
- ├─ app_service.tf         # App Service plan, Linux web app, autoscale
+ ├─ app_service.tf         # App Service plan, Linux web app
  ├─ database.tf            # MySQL Flexible Server, database, firewall rule
  ├─ key_vault.tf           # Key Vault, role assignments, secrets
- ├─ monitoring.tf          # Log Analytics, Application Insights, alert, budget
+ ├─ monitoring.tf          # Log Analytics, Application Insights, alerts, budget, autoscale
  ├─ front_door.tf          # Optional Front Door (enable_front_door)
  ├─ variables.tf           # Input variables
  ├─ output.tf              # Outputs: app_url, front_door_url

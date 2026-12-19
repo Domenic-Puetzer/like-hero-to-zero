@@ -16,6 +16,7 @@ It collects logs and metrics in one place, notifies by e-mail on server errors, 
 | Action group | `ag-<project_name>` | Defines who is notified: one e-mail receiver (`alert_email`) |
 | Metric alert | `alert-http-5xx` | Fires on server errors |
 | Budget | `budget-<project_name>` | Warns about costs |
+| Autoscale setting | `autoscale-<project_name>` | Scales the App Service plan based on CPU metrics |
 
 The Key Vault log also records each access to a secret.
 
