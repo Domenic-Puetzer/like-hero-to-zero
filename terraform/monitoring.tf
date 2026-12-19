@@ -104,9 +104,16 @@ resource "azurerm_monitor_metric_alert" "http_5xx" {
 }
 
 /**
+ * Stores the time of the first deployment in the Terraform state.
+ * Used as a stable start date for the budget, so it does not change
+ * on later runs.
+ */
+resource "time_static" "budget_start" {}
+
+/**
  * Budget: e-mail warning when 80 % of the amount is used.
  *
- * It only warns and does not stop any spending. The amount (10, in the
+ * It only warns and does not stop any spending. The amount (300, in the
  * billing currency) is an example value. start_date must be the first day
  * of a month.
  *
@@ -119,7 +126,7 @@ resource "azurerm_consumption_budget_resource_group" "main" {
   time_grain        = "Monthly"
 
   time_period {
-    start_date = "2026-11-01T00:00:00Z"
+    start_date = formatdate("YYYY-MM-01'T'00:00:00Z", time_static.budget_start.rfc3339)
   }
 
   notification {
